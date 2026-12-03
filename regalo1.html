@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- OBLIGATORIO PARA RESPONSIVE EN CELULAR -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestro Tiempo Juntos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 15px;
+            background-color: #ffe6eb; 
+            background-image: radial-gradient(circle, #fff0f3, #ffd1dc);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh; /* Ajuste real en navegadores móviles */
+            overflow: hidden;
+            color: #4a4a4a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- CONTADOR --- */
+        .contenedor-contador {
+            margin-top: 4vh;
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .titulo-contador {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-bottom: 5px;
+            color: #7a5c61;
+        }
+
+        .numeros-contador {
+            font-size: clamp(1.15rem, 4.8vw, 1.5rem);
+            font-weight: 700;
+            color: #333;
+            line-height: 1.3;
+        }
+
+        /* --- ESTRUCTURA DEL ÁRBOL --- */
+        .contenedor-arbol {
+            position: relative;
+            width: 350px;
+            height: 400px;
+            margin-top: 10px;
+            transform-origin: center center;
+        }
+
+        /* Ramificaciones */
+        .tronco-principal {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 120px;
+            background-color: #8c5a35;
+            border-radius: 10px 10px 0 0;
+            transform-origin: bottom;
+            animation: crecerTronco 1.5s ease-out forwards;
+        }
+
+        .rama {
+            position: absolute;
+            bottom: 90px;
+            width: 12px;
+            background-color: #8c5a35;
+            border-radius: 10px;
+            transform-origin: bottom;
+            transform: scaleY(0);
+        }
+
+        .rama-izq {
+            left: 50%;
+            height: 110px;
+            margin-left: -12px;
+            animation: crecerRama 1.5s ease-out forwards 1.2s;
+        }
+
+        .rama-der {
+            right: 50%;
+            height: 110px;
+            margin-right: -12px;
+            animation: crecerRama 1.5s ease-out forwards 1.4s;
+        }
+
+        .rama-cen {
+            left: 50%;
+            height: 90px;
+            margin-left: -6px;
+            animation: crecerRama 1.5s ease-out forwards 1.6s;
+        }
+
+        @keyframes crecerTronco {
+            0% { transform: translateX(-50%) scaleY(0); }
+            100% { transform: translateX(-50%) scaleY(1); }
+        }
+
+        @keyframes crecerRama {
+            0% { transform: rotate(var(--angulo)) scaleY(0); }
+            100% { transform: rotate(var(--angulo)) scaleY(1); }
+        }
+
+        /* --- COPA DEL ÁRBOL --- */
+        .copa-corazones {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 250px;
+        }
+
+        /* Hojas individuales */
+        .hoja-corazon {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0);
+            animation: brotar 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
+        }
+
+        @keyframes brotar {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- CORAZONES CAYENDO --- */
+        .corazon-cayendo {
+            position: absolute;
+            font-size: 1.2rem;
+            color: #ff4d6d;
+            animation: caer 4s ease-in forwards;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(350px) rotate(45deg); opacity: 0; }
+        }
+
+        /* --- TEXTO DE ESCRITURA --- */
+        .contenedor-texto {
+            margin-top: auto;
+            margin-bottom: 75px; /* Espacio seguro arriba del botón regresar */
+            width: 92%;
+            max-width: 500px;
+            min-height: 75px;
+            text-align: center;
+            font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+            line-height: 1.45;
+            color: #5c3a41;
+            font-weight: 700;
+            z-index: 10;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #5c3a41;
+            animation: parpadeo 0.8s infinite;
+        }
+
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: #ff4d6d;
+            color: white;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 20;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: #e03e5b;
+        }
+
+        /* ============================
+           AJUSTES ESPECÍFICOS PARA CELULAR
+           ============================ */
+        @media (max-width: 480px) {
+            .contenedor-contador {
+                margin-top: 3vh;
+            }
+
+            .contenedor-arbol {
+                /* Escala el árbol completo para que no se corte en pantallas angostas */
+                transform: scale(0.76);
+                margin-top: -25px;
+                margin-bottom: -25px;
+            }
+
+            .contenedor-texto {
+                margin-bottom: 70px;
+            }
+
+            .btn-regresar {
+                bottom: 14px;
+                left: 14px;
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-contador">
+        <div class="titulo-contador">Nuestro tiempo juntos...</div>
+        <div class="numeros-contador" id="reloj">Calculando...</div>
+    </div>
+
+    <!-- Árbol estructurado -->
+    <div class="contenedor-arbol">
+        <div class="copa-corazones" id="copa"></div>
+        
+        <!-- Ramificaciones -->
+        <div class="rama rama-izq" style="--angulo: -35deg;"></div>
+        <div class="rama rama-der" style="--angulo: 35deg;"></div>
+        <div class="rama rama-cen" style="--angulo: 0deg;"></div>
+        <div class="tronco-principal"></div>
+    </div>
+
+    <div class="contenedor-texto">
+        <span id="texto-escrito"></span><span class="cursor">&nbsp;</span>
+    </div>
+
+    <!-- Botón para volver a la página de los ositos -->
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+
+    <script>
+        /* =========================================
+           1. CONTADOR DE TIEMPO (Desde 22 Jul 2025)
+           ========================================= */
+        const fechaInicio = new Date(2025, 6, 22, 0, 0, 0); 
+        const elementoReloj = document.getElementById('reloj');
+
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaInicio;
+
+            const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+            const minutos = Math.floor((diferencia / 1000 / 60) % 60);
+            const segundos = Math.floor((diferencia / 1000) % 60);
+
+            elementoReloj.innerText = `${dias} días, ${horas} horas, ${minutos} minutos y ${segundos} segundos`;
+        }
+        setInterval(actualizarContador, 1000);
+        actualizarContador();
+
+        /* =========================================
+           2. COPA EN FORMA DE CORAZÓN AJUSTADA
+           ========================================= */
+        const copa = document.getElementById('copa');
+        const coloresCorazones = ['❤️', '💖', '💗', '💓', '💕', '🩷'];
+        const totalHojas = 750; 
+
+        for(let i = 0; i < totalHojas; i++) {
+            let corazon = document.createElement('div');
+            corazon.innerText = coloresCorazones[Math.floor(Math.random() * coloresCorazones.length)];
+            corazon.classList.add('hoja-corazon');
+            
+            let t = Math.random() * Math.PI * 2; 
+            let scale = Math.random() * 8 + 3; 
+
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+            corazon.style.left = `calc(50% + ${x * scale}px)`;
+            corazon.style.top = `calc(50% + ${y * scale}px)`; 
+            
+            corazon.style.fontSize = (Math.random() * 1.5 + 1.2) + 'rem';
+            
+            let delay = 2.5 + (Math.random() * 2);
+            corazon.style.animationDelay = `${delay}s`;
+
+            copa.appendChild(corazon);
+        }
+
+        /* =========================================
+           3. TEXTO MÁQUINA DE ESCRIBIR
+           ========================================= */
+        const textoParaEscribir = "Una disculpa por la tardanza del regalo, pero este detalle es el tiempo que llevamos conociéndonos por eso te pregunte cuando nos conocimos mas q nada queria ver tu atencion a detalles especificos peero desde hoy en adelante esto seguira aumentando .";
+        const elementoTexto = document.getElementById('texto-escrito');
+        let indiceCaracter = 0;
+
+        function escribirTexto() {
+            if (indiceCaracter < textoParaEscribir.length) {
+                if (textoParaEscribir.charAt(indiceCaracter) === '\n') {
+                    elementoTexto.innerHTML += '<br>';
+                } else {
+                    elementoTexto.innerHTML += textoParaEscribir.charAt(indiceCaracter);
+                }
+                indiceCaracter++;
+                setTimeout(escribirTexto, 60); 
+            }
+        }
+
+        /* =========================================
+           4. CORAZONES CAYENDO (Sutil)
+           ========================================= */
+        function crearCorazonCayendo() {
+            const corazonCaida = document.createElement('div');
+            corazonCaida.classList.add('corazon-cayendo');
+            corazonCaida.innerText = coloresCorazones[Math.floor(Math.random() * coloresCorazones.length)];
+            
+            corazonCaida.style.left = `calc(50% + ${(Math.random() * 200) - 100}px)`; 
+            corazonCaida.style.top = '120px'; 
+
+            document.querySelector('.contenedor-arbol').appendChild(corazonCaida);
+
+            setTimeout(() => { corazonCaida.remove(); }, 4000);
+        }
+
+        /* =========================================
+           5. SINCRONIZACIÓN DE TIEMPOS
+           ========================================= */
+        setTimeout(() => {
+            escribirTexto();
+            setInterval(crearCorazonCayendo, 2000); 
+        }, 4500);
+
+    </script>
+</body>
+</html>

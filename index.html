@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- ESTA LÍNEA ES OBLIGATORIA PARA QUE SE ADAPTE AL CELULAR -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Navidad - Carta Interactiva</title>
+    <style>
+        /* ============================
+           FONDO Y CONFIGURACIÓN BASE
+           ============================ */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1b2838;
+            background-image: linear-gradient(to bottom, #0f1722, #2c425e);
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh; /* Se adapta a las barras del navegador en celular */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', serif;
+            -webkit-tap-highlight-color: transparent; /* Quita el cuadro azul al tocar en móvil */
+        }
+
+        /* ============================
+           MÚSICA (BOTÓN Y ANIMACIÓN)
+           ============================ */
+        .reproductor-musica {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #FFECB3;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 20;
+            border: 1px solid #FFECB3;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .reproductor-musica:hover {
+            background: rgba(255, 236, 179, 0.2);
+        }
+
+        @keyframes notas-musicales {
+            0% { transform: scale(1); text-shadow: 0 0 5px #FFECB3; }
+            50% { transform: scale(1.08); text-shadow: 0 0 15px #FFECB3, 0 0 30px #FFECB3; }
+            100% { transform: scale(1); text-shadow: 0 0 5px #FFECB3; }
+        }
+        .reproduciendo {
+            animation: notas-musicales 1.5s infinite;
+            border-color: transparent;
+        }
+
+        /* ============================
+           TEXTOS SUPERIORES
+           ============================ */
+        .texto-navidad {
+            color: #FFECB3;
+            /* Se ajusta entre 2.2rem en celular y 3.5rem en PC */
+            font-size: clamp(2.2rem, 8vw, 3.5rem);
+            margin: 0 15px 5px 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 236, 179, 0.8), 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .arbolito {
+            font-size: clamp(2rem, 6vw, 2.5rem);
+            margin-bottom: 15px;
+            z-index: 10;
+        }
+
+        /* ============================
+           SOBRE INTERACTIVO Y CARTA
+           ============================ */
+        .sobre-wrapper {
+            position: relative;
+            width: 320px;
+            height: 200px;
+            margin-top: 25px;
+            z-index: 10;
+        }
+
+        .sobre-fondo {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #631013;
+            border-radius: 5px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+
+        .carta {
+            position: absolute;
+            bottom: 10px; 
+            left: 10px;
+            width: 300px;
+            height: 180px;
+            background-color: #fcfcfc;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            z-index: 2; 
+            padding: 18px;
+            box-sizing: border-box;
+            text-align: center;
+            overflow-y: auto;
+            transition: transform 0.8s ease-in-out 0.4s, z-index 0s linear 0.8s;
+        }
+
+        .carta h2 {
+            color: #d32f2f;
+            margin: 0 0 8px 0;
+            font-family: 'Arial', sans-serif;
+            font-size: 1.5rem;
+        }
+
+        .carta p {
+            color: #333;
+            font-family: 'Arial', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .sobre-frente {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 160px solid #85171a;
+            border-right: 160px solid #85171a;
+            border-bottom: 100px solid #901a1e;
+            border-top: 100px solid transparent;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .sobre-solapa {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 100px solid #a31e22;
+            border-bottom: 100px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out, z-index 0s linear 0.6s;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .muneco-nieve {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            z-index: 5;
+            cursor: pointer;
+            transition: opacity 0.4s ease, transform 0.2s ease;
+        }
+
+        .muneco-nieve:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* --- CLASES DE ANIMACIÓN AL ABRIR --- */
+        .sobre-wrapper.abierto .sobre-solapa {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .sobre-wrapper.abierto .carta {
+            transform: translateY(-130px);
+            z-index: 6;
+        }
+
+        .sobre-wrapper.abierto .muneco-nieve {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ============================
+           REGALO / ENLACE BOTTOM
+           ============================ */
+        .regalo-enlace {
+            position: absolute;
+            bottom: 20px;
+            text-decoration: none;
+            text-align: center;
+            z-index: 10;
+            animation: vibrar 2s infinite ease-in-out;
+            transition: transform 0.3s;
+        }
+
+        .regalo-enlace:hover {
+            transform: scale(1.2);
+            animation: none;
+        }
+
+        .regalo-icono {
+            font-size: 2.6rem;
+            display: block;
+        }
+
+        .regalo-texto {
+            color: white;
+            font-family: 'Arial', sans-serif;
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.5);
+            padding: 3px 10px;
+            border-radius: 10px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        @keyframes vibrar {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(-5deg); }
+            20%, 40%, 60%, 80% { transform: rotate(5deg); }
+        }
+
+        /* ============================
+           NIEVE DE FONDO
+           ============================ */
+        .copo {
+            position: absolute;
+            top: -50px;
+            color: white;
+            user-select: none;
+            opacity: 0.8;
+            animation: caer linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) translateX(30px) rotate(360deg); opacity: 0; }
+        }
+
+        /* ============================
+           AJUSTES ESPECÍFICOS PARA CELULAR
+           ============================ */
+        @media (max-width: 480px) {
+            .sobre-wrapper {
+                transform: scale(0.85); /* Reduce ligeramente el sobre para que respire en pantallas angostas */
+                margin-top: 15px;
+            }
+
+            .sobre-wrapper.abierto .carta {
+                transform: translateY(-115px); /* Evita que la carta choque con el título al subir */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE AUDIO -->
+    <div id="btn-musica" class="reproductor-musica">🎵 Tocar para escuchar</div>
+    <audio id="audio-fondo" loop>
+        <source src="cancion_para_elindex.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- TÍTULOS -->
+    <h1 class="texto-navidad">¡Feliz Navidad!</h1>
+    <div class="arbolito">🎄</div>
+
+    <!-- SOBRE Y CARTA -->
+    <div class="sobre-wrapper" id="sobre">
+        <div class="sobre-fondo"></div>
+        
+        <div class="carta">
+            <h2>Hola ❤️</h2>
+            <p>Este regalo es con mucho cariño. Gracias por apreciar el otro detalle, aunque fue con poco tiempo. Este es diferente, ya que inicié el regalo mucho antes. Este no será el fin de mis palabras porque quiero decirte más cosas, pero eso será en los demás regalos.</p>
+        </div>
+        
+        <div class="sobre-frente"></div>
+        <div class="sobre-solapa"></div>
+        <div class="muneco-nieve" id="btn-abrir">⛄</div>
+    </div>
+
+    <!-- REGALO (ENLACE A OTRA PÁGINA) -->
+    <a href="regalos.html" class="regalo-enlace">
+        <span class="regalo-icono">🎁</span>
+        <span class="regalo-texto">Haz clic aquí</span>
+    </a>
+
+    <!-- SCRIPTS DE LÓGICA E INTERACCIÓN -->
+    <script>
+        // 1. GENERACIÓN DE NIEVE
+        const numCopos = 60; // Un poco más ligero para que fluya suave en celular
+        for (let i = 0; i < numCopos; i++) {
+            let copo = document.createElement('div');
+            copo.classList.add('copo');
+            copo.innerHTML = Math.random() > 0.5 ? '❄' : '●';
+            copo.style.left = Math.random() * 100 + 'vw';
+            
+            let tamaño = Math.random() * 1.2 + 0.5;
+            copo.style.fontSize = tamaño + 'rem';
+            
+            copo.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            copo.style.animationDelay = (Math.random() * 5) + 's';
+            
+            document.body.appendChild(copo);
+        }
+
+        // 2. LÓGICA PARA ABRIR LA CARTA
+        const btnAbrir = document.getElementById('btn-abrir');
+        const sobre = document.getElementById('sobre');
+
+        btnAbrir.addEventListener('click', function() {
+            sobre.classList.add('abierto');
+        });
+
+        // 3. LÓGICA PARA REPRODUCIR LA MÚSICA
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-fondo');
+        let reproduciendo = false;
