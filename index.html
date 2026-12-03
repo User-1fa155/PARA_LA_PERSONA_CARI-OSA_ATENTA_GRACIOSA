@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feliz Navidad - Carta Interactiva</title>
     <style>
-        /* ============================
-           FONDO Y CONFIGURACIÓN BASE
-           ============================ */
         body {
             margin: 0;
             padding: 0;
@@ -24,9 +21,7 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* ============================
-           MÚSICA (BOTÓN Y ANIMACIÓN)
-           ============================ */
+        /* MÚSICA */
         .reproductor-musica {
             position: absolute;
             top: 15px;
@@ -36,14 +31,10 @@
             padding: 8px 14px;
             border-radius: 20px;
             cursor: pointer;
-            z-index: 20;
+            z-index: 30;
             border: 1px solid #FFECB3;
             font-size: 0.9rem;
             transition: 0.3s;
-        }
-
-        .reproductor-musica:hover {
-            background: rgba(255, 236, 179, 0.2);
         }
 
         @keyframes notas-musicales {
@@ -56,9 +47,7 @@
             border-color: transparent;
         }
 
-        /* ============================
-           TEXTOS SUPERIORES
-           ============================ */
+        /* TEXTOS SUPERIORES */
         .texto-navidad {
             color: #FFECB3;
             font-size: clamp(2.2rem, 8vw, 3.5rem);
@@ -74,15 +63,13 @@
             z-index: 10;
         }
 
-        /* ============================
-           SOBRE INTERACTIVO Y CARTA
-           ============================ */
+        /* SOBRE Y CARTA */
         .sobre-wrapper {
             position: relative;
             width: 320px;
             height: 200px;
             margin-top: 25px;
-            z-index: 15;
+            z-index: 20;
             cursor: pointer;
         }
 
@@ -109,7 +96,7 @@
             box-sizing: border-box;
             text-align: center;
             overflow-y: auto;
-            transition: transform 0.8s ease-in-out 0.4s, z-index 0s linear 0.6s;
+            transition: transform 0.8s ease-in-out 0.3s, z-index 0s linear 0.5s;
         }
 
         .carta h2 {
@@ -148,7 +135,7 @@
             border-top: 100px solid #a31e22;
             border-bottom: 100px solid transparent;
             transform-origin: top;
-            transition: transform 0.6s ease-in-out, z-index 0s linear 0.3s;
+            transition: transform 0.5s ease-in-out, z-index 0s linear 0.25s;
             z-index: 4;
             pointer-events: none;
         }
@@ -161,14 +148,10 @@
             font-size: 4rem;
             z-index: 5;
             pointer-events: none;
-            transition: opacity 0.4s ease, transform 0.2s ease;
+            transition: opacity 0.3s ease;
         }
 
-        .sobre-wrapper:hover .muneco-nieve {
-            transform: translate(-50%, -50%) scale(1.1);
-        }
-
-        /* --- CLASES DE ANIMACIÓN AL ABRIR --- */
+        /* ESTADO ABIERTO */
         .sobre-wrapper.abierto .sobre-solapa {
             transform: rotateX(180deg);
             z-index: 1;
@@ -183,22 +166,14 @@
             opacity: 0;
         }
 
-        /* ============================
-           REGALO / ENLACE BOTTOM
-           ============================ */
+        /* REGALO */
         .regalo-enlace {
             position: absolute;
             bottom: 20px;
             text-decoration: none;
             text-align: center;
-            z-index: 10;
+            z-index: 20;
             animation: vibrar 2s infinite ease-in-out;
-            transition: transform 0.3s;
-        }
-
-        .regalo-enlace:hover {
-            transform: scale(1.2);
-            animation: none;
         }
 
         .regalo-icono {
@@ -223,9 +198,7 @@
             20%, 40%, 60%, 80% { transform: rotate(5deg); }
         }
 
-        /* ============================
-           NIEVE DE FONDO
-           ============================ */
+        /* NIEVE AL FONDO */
         .copo {
             position: absolute;
             top: -50px;
@@ -234,6 +207,7 @@
             opacity: 0.8;
             animation: caer linear infinite;
             pointer-events: none;
+            z-index: 1;
         }
 
         @keyframes caer {
@@ -241,15 +215,11 @@
             100% { transform: translateY(110vh) translateX(30px) rotate(360deg); opacity: 0; }
         }
 
-        /* ============================
-           AJUSTES ESPECÍFICOS PARA CELULAR
-           ============================ */
         @media (max-width: 480px) {
             .sobre-wrapper {
                 zoom: 0.85;
                 margin-top: 15px;
             }
-
             .sobre-wrapper.abierto .carta {
                 transform: translateY(-115px);
             }
@@ -258,18 +228,16 @@
 </head>
 <body>
 
-    <!-- REPRODUCTOR DE AUDIO -->
-    <div id="btn-musica" class="reproductor-musica">🎵 Tocar para escuchar</div>
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar para escuchar</div>
     <audio id="audio-fondo" loop>
         <source src="cancion_para_elindex.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- TÍTULOS -->
     <h1 class="texto-navidad">¡Feliz Navidad!</h1>
     <div class="arbolito">🎄</div>
 
-    <!-- SOBRE Y CARTA -->
-    <div class="sobre-wrapper" id="sobre">
+    <!-- El onclick va directo aquí para que nunca falle -->
+    <div class="sobre-wrapper" id="sobre" onclick="this.classList.toggle('abierto')">
         <div class="sobre-fondo"></div>
         
         <div class="carta">
@@ -279,49 +247,34 @@
         
         <div class="sobre-frente"></div>
         <div class="sobre-solapa"></div>
-        <div class="muneco-nieve" id="btn-abrir">⛄</div>
+        <div class="muneco-nieve">⛄</div>
     </div>
 
-    <!-- REGALO (ENLACE A OTRA PÁGINA) -->
     <a href="regalos.html" class="regalo-enlace">
         <span class="regalo-icono">🎁</span>
         <span class="regalo-texto">Haz clic aquí</span>
     </a>
 
-    <!-- SCRIPTS DE LÓGICA E INTERACCIÓN -->
     <script>
-        // 1. GENERACIÓN DE NIEVE
-        const numCopos = 60;
-        for (let i = 0; i < numCopos; i++) {
+        // Nieve
+        for (let i = 0; i < 60; i++) {
             let copo = document.createElement('div');
-            copo.classList.add('copo');
+            copo.className = 'copo';
             copo.innerHTML = Math.random() > 0.5 ? '❄' : '●';
             copo.style.left = Math.random() * 95 + 'vw';
-            
-            let tamaño = Math.random() * 1.2 + 0.5;
-            copo.style.fontSize = tamaño + 'rem';
-            
+            copo.style.fontSize = (Math.random() * 1.2 + 0.5) + 'rem';
             copo.style.animationDuration = (Math.random() * 5 + 5) + 's';
             copo.style.animationDelay = (Math.random() * 5) + 's';
-            
             document.body.appendChild(copo);
         }
 
-        // 2. LÓGICA PARA ABRIR LA CARTA
-        const sobre = document.getElementById('sobre');
-
-        sobre.addEventListener('click', function() {
-            sobre.classList.add('abierto');
-        });
-
-        // 3. LÓGICA PARA REPRODUCIR LA MÚSICA
-        const btnMusica = document.getElementById('btn-musica');
-        const audio = document.getElementById('audio-fondo');
+        // Música
         let reproduciendo = false;
-
-        btnMusica.addEventListener('click', function() {
+        function toggleMusica() {
+            const btnMusica = document.getElementById('btn-musica');
+            const audio = document.getElementById('audio-fondo');
             if (!reproduciendo) {
-                audio.play().catch(function(e) { console.log(e); });
+                audio.play().catch(e => console.log(e));
                 btnMusica.innerHTML = '🎶 Música Sonando';
                 btnMusica.classList.add('reproduciendo');
                 reproduciendo = true;
@@ -331,7 +284,7 @@
                 btnMusica.classList.remove('reproduciendo');
                 reproduciendo = false;
             }
-        });
+        }
     </script>
 
 </body>
