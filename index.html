@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- ESTA LÍNEA ES OBLIGATORIA PARA QUE SE ADAPTE AL CELULAR -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feliz Navidad - Carta Interactiva</title>
     <style>
@@ -16,13 +15,13 @@
             background-image: linear-gradient(to bottom, #0f1722, #2c425e);
             overflow: hidden;
             height: 100vh;
-            height: 100dvh; /* Se adapta a las barras del navegador en celular */
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             font-family: 'Georgia', serif;
-            -webkit-tap-highlight-color: transparent; /* Quita el cuadro azul al tocar en móvil */
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* ============================
@@ -62,7 +61,6 @@
            ============================ */
         .texto-navidad {
             color: #FFECB3;
-            /* Se ajusta entre 2.2rem en celular y 3.5rem en PC */
             font-size: clamp(2.2rem, 8vw, 3.5rem);
             margin: 0 15px 5px 15px;
             text-align: center;
@@ -84,7 +82,8 @@
             width: 320px;
             height: 200px;
             margin-top: 25px;
-            z-index: 10;
+            z-index: 15;
+            cursor: pointer;
         }
 
         .sobre-fondo {
@@ -110,7 +109,7 @@
             box-sizing: border-box;
             text-align: center;
             overflow-y: auto;
-            transition: transform 0.8s ease-in-out 0.4s, z-index 0s linear 0.8s;
+            transition: transform 0.8s ease-in-out 0.4s, z-index 0s linear 0.6s;
         }
 
         .carta h2 {
@@ -149,7 +148,7 @@
             border-top: 100px solid #a31e22;
             border-bottom: 100px solid transparent;
             transform-origin: top;
-            transition: transform 0.6s ease-in-out, z-index 0s linear 0.6s;
+            transition: transform 0.6s ease-in-out, z-index 0s linear 0.3s;
             z-index: 4;
             pointer-events: none;
         }
@@ -161,11 +160,11 @@
             transform: translate(-50%, -50%);
             font-size: 4rem;
             z-index: 5;
-            cursor: pointer;
+            pointer-events: none;
             transition: opacity 0.4s ease, transform 0.2s ease;
         }
 
-        .muneco-nieve:hover {
+        .sobre-wrapper:hover .muneco-nieve {
             transform: translate(-50%, -50%) scale(1.1);
         }
 
@@ -182,7 +181,6 @@
 
         .sobre-wrapper.abierto .muneco-nieve {
             opacity: 0;
-            pointer-events: none;
         }
 
         /* ============================
@@ -248,12 +246,12 @@
            ============================ */
         @media (max-width: 480px) {
             .sobre-wrapper {
-                transform: scale(0.85); /* Reduce ligeramente el sobre para que respire en pantallas angostas */
+                zoom: 0.85;
                 margin-top: 15px;
             }
 
             .sobre-wrapper.abierto .carta {
-                transform: translateY(-115px); /* Evita que la carta choque con el título al subir */
+                transform: translateY(-115px);
             }
         }
     </style>
@@ -263,7 +261,7 @@
     <!-- REPRODUCTOR DE AUDIO -->
     <div id="btn-musica" class="reproductor-musica">🎵 Tocar para escuchar</div>
     <audio id="audio-fondo" loop>
-        <source src="cancion_para_elindex.mp3" type="audio/mp3">
+        <source src="cancion_para_elindex.mp3" type="audio/mpeg">
     </audio>
 
     <!-- TÍTULOS -->
@@ -293,12 +291,12 @@
     <!-- SCRIPTS DE LÓGICA E INTERACCIÓN -->
     <script>
         // 1. GENERACIÓN DE NIEVE
-        const numCopos = 60; // Un poco más ligero para que fluya suave en celular
+        const numCopos = 60;
         for (let i = 0; i < numCopos; i++) {
             let copo = document.createElement('div');
             copo.classList.add('copo');
             copo.innerHTML = Math.random() > 0.5 ? '❄' : '●';
-            copo.style.left = Math.random() * 100 + 'vw';
+            copo.style.left = Math.random() * 95 + 'vw';
             
             let tamaño = Math.random() * 1.2 + 0.5;
             copo.style.fontSize = tamaño + 'rem';
@@ -310,10 +308,9 @@
         }
 
         // 2. LÓGICA PARA ABRIR LA CARTA
-        const btnAbrir = document.getElementById('btn-abrir');
         const sobre = document.getElementById('sobre');
 
-        btnAbrir.addEventListener('click', function() {
+        sobre.addEventListener('click', function() {
             sobre.classList.add('abierto');
         });
 
@@ -324,7 +321,7 @@
 
         btnMusica.addEventListener('click', function() {
             if (!reproduciendo) {
-                audio.play();
+                audio.play().catch(function(e) { console.log(e); });
                 btnMusica.innerHTML = '🎶 Música Sonando';
                 btnMusica.classList.add('reproduciendo');
                 reproduciendo = true;
