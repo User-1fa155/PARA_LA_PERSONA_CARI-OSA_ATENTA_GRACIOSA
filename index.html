@@ -321,3 +321,21 @@
         const btnMusica = document.getElementById('btn-musica');
         const audio = document.getElementById('audio-fondo');
         let reproduciendo = false;
+
+        btnMusica.addEventListener('click', function() {
+            if (!reproduciendo) {
+                audio.play();
+                btnMusica.innerHTML = '🎶 Música Sonando';
+                btnMusica.classList.add('reproduciendo');
+                reproduciendo = true;
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música Pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        });
+    </script>
+
+</body>
+</html>
