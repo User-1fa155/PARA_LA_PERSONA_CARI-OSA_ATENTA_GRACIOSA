@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 2 - Margaritas para ti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            /* Fondo oscuro vino/noche elegante para que resalte el brillo blanco */
+            background: radial-gradient(circle at center, #2b0914 0%, #120308 85%, #080104 100%);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproductor-musica:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        @keyframes pulso-neon {
+            0% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.4); }
+            50% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.9), 0 0 25px rgba(255, 215, 0, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(255, 255, 255, 0.4); }
+        }
+
+        .reproduciendo {
+            animation: pulso-neon 1.8s infinite;
+            border-color: #fff;
+        }
+
+        /* --- TÍTULO NEÓN SUAVE --- */
+        .encabezado {
+            margin-top: 6.5vh;
+            text-align: center;
+            z-index: 10;
+            padding: 0 15px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 7vw, 2.8rem);
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(255, 223, 128, 0.6),
+                0 0 35px rgba(255, 182, 193, 0.4);
+        }
+
+        .corazon-titulo {
+            font-size: 1.8rem;
+            margin-top: 5px;
+            display: inline-block;
+            animation: latido 1.5s infinite ease-in-out;
+        }
+
+        @keyframes latido {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* --- TARJETA DE MENSAJE AL PRESIONAR UNA FLOR --- */
+        .caja-mensaje {
+            min-height: 75px;
+            width: 88%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 15px;
+            padding: 12px 18px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.95rem, 3.8vw, 1.1rem);
+            line-height: 1.4;
+            color: #fff9e6;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.08);
+            z-index: 15;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .mensaje-animado {
+            animation: aparecerTexto 0.4s ease-out;
+        }
+
+        @keyframes aparecerTexto {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- JARDÍN DE MARGARITAS (SVG) --- */
+        .escena-jardin {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            height: 52vh;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        svg#jardin-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Brillo neón de cada margarita */
+        .margarita-grupo {
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .margarita-grupo:hover, .margarita-grupo.activa {
+            transform: scale(1.22);
+            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.8));
+        }
+
+        /* Movimiento suave de viento en los tallos */
+        .ramo-meciendo {
+            transform-origin: 200px 420px;
+            animation: brisaSuave 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes brisaSuave {
+            0% { transform: rotate(-1.5deg); }
+            100% { transform: rotate(1.5deg); }
+        }
+
+        /* --- INDICACIÓN INFERIOR --- */
+        .instruccion {
+            margin-bottom: 70px;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+            z-index: 10;
+            animation: parpadeoSuave 2.5s infinite;
+        }
+
+        @keyframes parpadeoSuave {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+
+        /* --- PARTÍCULAS DE LUZ FLOTANDO --- */
+        .luciernaga {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 8px #fff, 0 0 12px #ffe066;
+            animation: flotar linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes flotar {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            30% { opacity: 0.9; }
+            70% { opacity: 0.8; }
+            100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 25;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
+    <audio id="audio-regalo2" loop>
+        <!-- IMPORTANTE: Cambia 'cancion_regalo2.mp3' por el nombre exacto de tu archivo de audio -->
+        <source src="cancion_regalo2.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="encabezado">
+        <h1>Día 2: Para ti</h1>
+        <div class="corazon-titulo">🤍</div>
+    </div>
+
+    <!-- Cuadro donde aparece el mensaje de cada margarita -->
+    <div class="caja-mensaje" id="pantalla-mensaje">
+        Toca cualquier margarita brillante para leer su mensaje ✨
+    </div>
+
+    <!-- Escena del ramo de margaritas blancas -->
+    <div class="escena-jardin">
+        <svg id="jardin-svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet">
+            <defs>
+                <!-- Degradado para los tallos -->
+                <linearGradient id="grad-tallo" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4e8c57"/>
+                    <stop offset="100%" stop-color="#1b3820"/>
+                </linearGradient>
+                <!-- Degradado del centro amarillo de la margarita -->
+                <radialGradient id="grad-centro" cx="40%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#fff3a1"/>
+                    <stop offset="60%" stop-color="#ffca28"/>
+                    <stop offset="100%" stop-color="#e68a00"/>
+                </radialGradient>
+            </defs>
+
+            <g class="ramo-meciendo" id="contenedor-ramo">
+                <!-- Hierba decorativa oscura en la base -->
+                <path d="M120,420 Q90,340 60,300 Q100,350 135,420 Z" fill="#23121b"/>
+                <path d="M280,420 Q310,330 345,290 Q300,350 265,420 Z" fill="#23121b"/>
+                <path d="M150,420 Q110,360 85,345 Q125,380 165,420 Z" fill="#2f1724"/>
+                <path d="M250,420 Q290,360 315,345 Q275,380 235,420 Z" fill="#2f1724"/>
+                
+                <!-- Aquí JavaScript dibujará los tallos y las 9 margaritas blancas -->
+            </g>
+        </svg>
+    </div>
+
+    <div class="instruccion">Presiona las flores...</div>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+
+    <script>
+        /* =========================================
+           1. LÓGICA DE MÚSICA
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-regalo2');
+        let reproduciendo = false;
+        let inicioAutomaticoHecho = false;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Música sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando interacción:", e));
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomaticoHecho = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        /* =========================================
+           2. FRASES DE CADA MARGARITA (Tus textos)
+           ========================================= */
+        const floresData = [
+            { x: 200, y: 110, escala: 1.05, mensaje: "1. Porque iluminas mis días igual que estas flores en la oscuridad (la paz q me das)." },
+            { x: 135, y: 145, escala: 0.95, mensaje: "2. Me encanta tu forma de ser y lo atenta que eres conmigo (aunque yo no pueda dar siempre lo q tú me das, intento darlo de otra forma)." },
+            { x: 265, y: 145, escala: 0.95, mensaje: "3. Cada plática contigo se convierte en mi parte favorita del día (aprecio los recuerdos q se forjaron)." },
+            { x: 105, y: 215, escala: 0.90, mensaje: "4. Gracias por hacerme reír incluso en los días más pesados (y aguantar todos mis errores aunque todo llega a un límite y creo q lo pasé)." },
+            { x: 200, y: 195, escala: 1.00, mensaje: "5. Eres una persona increíble y admiro muchísimo todo lo que haces (y aun así me das parte de tu tiempo y yo te causo más problemas XD)." },
+            { x: 295, y: 215, escala: 0.90, mensaje: "6. Quería darte unas margaritas que nunca se marchiten y siempre tenerlas contigo." },
+            { x: 150, y: 270, escala: 0.85, mensaje: "7. Contigo todo se siente más bonito, tranquilo y especial (me gustaría q fuera al revés pero creo q no puedo dar eso pipipi)." },
+            { x: 250, y: 270, escala: 0.85, mensaje: "8. Gracias por compartir tu tiempo y tus momentos conmigo." },
+            { x: 200, y: 315, escala: 0.82, mensaje: "9. Y todavía faltan muchos días más de sorpresas para ti. 💖😝" }
+        ];
+
+        const ramo = document.getElementById('contenedor-ramo');
+        const pantallaMensaje = document.getElementById('pantalla-mensaje');
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        // Dibujar primero todos los tallos (para que queden detrás de las flores)
+        floresData.forEach((flor) => {
+            const tallo = document.createElementNS(svgNS, "path");
+            const controlX = (200 + flor.x) / 2 + (flor.x - 200) * 0.2;
+            const controlY = (420 + flor.y) / 2;
+            tallo.setAttribute("d", `M 200 420 Q ${controlX} ${controlY} ${flor.x} ${flor.y}`);
+            tallo.setAttribute("stroke", "url(#grad-tallo)");
+            tallo.setAttribute("stroke-width", "4");
+            tallo.setAttribute("fill", "none");
+            tallo.setAttribute("stroke-linecap", "round");
+            ramo.appendChild(tallo);
+        });
+
+        // Dibujar cada margarita blanca encima de su tallo
+        floresData.forEach((flor, index) => {
+            const grupo = document.createElementNS(svgNS, "g");
+            grupo.setAttribute("class", "margarita-grupo");
+            grupo.setAttribute("transform", `translate(${flor.x}, ${flor.y}) scale(${flor.escala})`);
+
+            // Crear 12 pétalos blancos alrededor del centro
+            const numPetalos = 12;
+            for (let p = 0; p < numPetalos; p++) {
+                const angulo = (360 / numPetalos) * p;
+                const petalo = document.createElementNS(svgNS, "ellipse");
+                petalo.setAttribute("cx", "0");
+                petalo.setAttribute("cy", "-20");
+                petalo.setAttribute("rx", "5.5");
+                petalo.setAttribute("ry", "15");
+                petalo.setAttribute("fill", "#ffffff");
+                petalo.setAttribute("opacity", "0.95");
+                petalo.setAttribute("transform", `rotate(${angulo})`);
+                grupo.appendChild(petalo);
+            }
+
+            // Centro amarillo brillante de la margarita
+            const centro = document.createElementNS(svgNS, "circle");
+            centro.setAttribute("cx", "0");
+            centro.setAttribute("cy", "0");
+            centro.setAttribute("r", "9");
+            centro.setAttribute("fill", "url(#grad-centro)");
+            grupo.appendChild(centro);
+
+            // Evento al presionar la flor
+            grupo.addEventListener('click', () => {
+                // Enciende la música automáticamente al tocar la primera flor
+                if (!inicioAutomaticoHecho) {
+                    encenderMusica();
+                    inicioAutomaticoHecho = true;
+                }
+
+                // Quitar brillo activo de las demás
+                document.querySelectorAll('.margarita-grupo').forEach(el => el.classList.remove('activa'));
+                grupo.classList.add('activa');
+
+                // Mostrar mensaje con animación
+                pantallaMensaje.classList.remove('mensaje-animado');
+                void pantallaMensaje.offsetWidth;
+                pantallaMensaje.innerText = flor.mensaje;
+                pantallaMensaje.classList.add('mensaje-animado');
+            });
+
+            ramo.appendChild(grupo);
+        });
+
+        /* =========================================
+           3. PARTÍCULAS BRILLANTES FLOTANDO
+           ========================================= */
+        function crearParticula() {
+            const punto = document.createElement('div');
+            punto.classList.add('luciernaga');
+            
+            const tamano = Math.random() * 3 + 2;
+            punto.style.width = tamano + 'px';
+            punto.style.height = tamano + 'px';
+            punto.style.left = Math.random() * 95 + 'vw';
+            punto.style.top = (Math.random() * 60 + 30) + 'vh';
+            punto.style.animationDuration = (Math.random() * 3 + 3) + 's';
+
+            document.body.appendChild(punto);
+            setTimeout(() => punto.remove(), 6000);
+        }
+
+        setInterval(crearParticula, 450);
+    </script>
+
+</body>
+</html>
