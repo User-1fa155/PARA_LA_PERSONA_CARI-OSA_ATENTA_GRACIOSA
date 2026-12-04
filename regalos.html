@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <!-- OBLIGATORIO PARA RESPONSIVE EN CELULAR -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Regalos Navideños</title>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
@@ -59,7 +58,6 @@
         }
 
         h1 {
-            /* Se adapta entre 3rem en celular y 5rem en PC */
             font-size: clamp(3rem, 11vw, 5rem);
             margin-top: 60px; 
             margin-bottom: 20px;
@@ -107,8 +105,9 @@
             transition: transform 0.3s, box-shadow 0.3s, filter 0.3s;
         }
 
+        /* Estilo visual para los días que aún no llegan */
         .bloqueado {
-            filter: grayscale(80%) opacity(0.6);
+            filter: grayscale(85%) opacity(0.55);
             cursor: not-allowed;
         }
 
@@ -148,13 +147,13 @@
            ============================ */
         @media (max-width: 600px) {
             .guirnalda-arriba {
-                height: 50px; /* Más compacta para no chocar con el título */
+                height: 50px;
             }
 
             .arbol-izquierdo {
                 width: 95px;
                 height: 260px;
-                opacity: 0.45; /* Se atenúa para que los ositos encima se lean bien */
+                opacity: 0.45;
             }
 
             h1 {
@@ -163,7 +162,7 @@
             }
 
             #contenedor-osos {
-                gap: 16px; /* Permite que quepan 3 o 4 ositos por fila en celular */
+                gap: 16px;
             }
 
             .etiqueta-dia {
@@ -200,12 +199,18 @@
     <div id="contenedor-osos"></div>
 
     <div class="nota-inferior">
-        cada uno de estos regalos son especialmete para ti con cariño y tiimpo espero q te gusten .
+        Aquí puedes escribir tu nota especial.
     </div>
 
     <script>
         const contenedor = document.getElementById('contenedor-osos');
         const totalDias = 25; 
+
+        // Obtenemos la fecha y hora actual del dispositivo
+        const fechaActual = new Date();
+        const mesActual = fechaActual.getMonth(); // Diciembre es 11
+        const diaActual = fechaActual.getDate();
+        const horaActual = fechaActual.getHours();
 
         for (let i = 1; i <= totalDias; i++) {
             let cajaDia = document.createElement('div');
@@ -219,9 +224,20 @@
             osito.classList.add('osito');
             osito.innerHTML = '🧸<span class="gorro">🎅</span>';
 
-            // MODO DE PRUEBAS: Todos los enlaces activos sin validar la fecha
+            // Evaluamos si el regalo ya está desbloqueado:
+            // Debe ser diciembre (11) y haber pasado el día, o ser hoy mismo después de la 1:00 AM
+            const desbloqueado = (mesActual === 11) && (diaActual > i || (diaActual === i && horaActual >= 1));
+
+            if (!desbloqueado) {
+                osito.classList.add('bloqueado');
+            }
+
             osito.addEventListener('click', function() {
-                window.location.href = 'regalo' + i + '.html';
+                if (desbloqueado) {
+                    window.location.href = 'regalo' + i + '.html';
+                } else {
+                    alert('⏳ ¡Aún no es tiempo! Este regalo se desbloqueará el ' + i + ' de diciembre a la 1:00 AM.');
+                }
             });
 
             cajaDia.appendChild(etiqueta);
