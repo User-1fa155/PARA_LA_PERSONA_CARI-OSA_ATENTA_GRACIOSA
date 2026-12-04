@@ -14,7 +14,6 @@
         body {
             margin: 0;
             padding: 0;
-            /* Fondo oscuro vino/noche elegante para que resalte el brillo blanco */
             background: radial-gradient(circle at center, #2b0914 0%, #120308 85%, #080104 100%);
             font-family: 'Quicksand', sans-serif;
             display: flex;
@@ -92,14 +91,14 @@
 
         /* --- TARJETA DE MENSAJE AL PRESIONAR UNA FLOR --- */
         .caja-mensaje {
-            min-height: 75px;
-            width: 88%;
-            max-width: 420px;
-            background: rgba(255, 255, 255, 0.08);
+            min-height: 85px;
+            width: 90%;
+            max-width: 430px;
+            background: rgba(255, 255, 255, 0.12);
             backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 15px;
-            padding: 12px 18px;
+            padding: 14px 18px;
             text-align: center;
             display: flex;
             align-items: center;
@@ -108,17 +107,17 @@
             line-height: 1.4;
             color: #fff9e6;
             text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.08);
-            z-index: 15;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            z-index: 20;
             transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
         .mensaje-animado {
-            animation: aparecerTexto 0.4s ease-out;
+            animation: aparecerTexto 0.35s ease-out;
         }
 
         @keyframes aparecerTexto {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -127,20 +126,20 @@
             position: relative;
             width: 100%;
             max-width: 450px;
-            height: 52vh;
+            height: 50vh;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            z-index: 10;
+            z-index: 15;
         }
 
         svg#jardin-svg {
             width: 100%;
             height: 100%;
             overflow: visible;
+            touch-action: manipulation;
         }
 
-        /* Brillo neón de cada margarita */
         .margarita-grupo {
             cursor: pointer;
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
@@ -151,10 +150,9 @@
 
         .margarita-grupo:hover, .margarita-grupo.activa {
             transform: scale(1.22);
-            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.8));
+            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.9));
         }
 
-        /* Movimiento suave de viento en los tallos */
         .ramo-meciendo {
             transform-origin: 200px 420px;
             animation: brisaSuave 5s ease-in-out infinite alternate;
@@ -169,7 +167,7 @@
         .instruccion {
             margin-bottom: 70px;
             font-size: 1.05rem;
-            color: rgba(255, 255, 255, 0.85);
+            color: rgba(255, 255, 255, 0.9);
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
             letter-spacing: 0.5px;
             z-index: 10;
@@ -229,7 +227,6 @@
     <!-- REPRODUCTOR DE MÚSICA -->
     <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
     <audio id="audio-regalo2" loop>
-        <!-- IMPORTANTE: Cambia 'cancion_regalo2.mp3' por el nombre exacto de tu archivo de audio -->
         <source src="cancion_regalo2.mp3" type="audio/mpeg">
     </audio>
 
@@ -240,19 +237,17 @@
 
     <!-- Cuadro donde aparece el mensaje de cada margarita -->
     <div class="caja-mensaje" id="pantalla-mensaje">
-        Toca cualquier margarita brillante para leer su mensaje ✨
+        1. Porque iluminas mis días igual que estas flores en la oscuridad (la paz q me das).
     </div>
 
     <!-- Escena del ramo de margaritas blancas -->
     <div class="escena-jardin">
         <svg id="jardin-svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax meet">
             <defs>
-                <!-- Degradado para los tallos -->
                 <linearGradient id="grad-tallo" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#4e8c57"/>
                     <stop offset="100%" stop-color="#1b3820"/>
                 </linearGradient>
-                <!-- Degradado del centro amarillo de la margarita -->
                 <radialGradient id="grad-centro" cx="40%" cy="40%" r="60%">
                     <stop offset="0%" stop-color="#fff3a1"/>
                     <stop offset="60%" stop-color="#ffca28"/>
@@ -261,18 +256,15 @@
             </defs>
 
             <g class="ramo-meciendo" id="contenedor-ramo">
-                <!-- Hierba decorativa oscura en la base -->
                 <path d="M120,420 Q90,340 60,300 Q100,350 135,420 Z" fill="#23121b"/>
                 <path d="M280,420 Q310,330 345,290 Q300,350 265,420 Z" fill="#23121b"/>
                 <path d="M150,420 Q110,360 85,345 Q125,380 165,420 Z" fill="#2f1724"/>
                 <path d="M250,420 Q290,360 315,345 Q275,380 235,420 Z" fill="#2f1724"/>
-                
-                <!-- Aquí JavaScript dibujará los tallos y las 9 margaritas blancas -->
             </g>
         </svg>
     </div>
 
-    <div class="instruccion">Presiona las flores...</div>
+    <div class="instruccion">Toca cada flor para cambiar el mensaje 🤍</div>
 
     <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
 
@@ -326,7 +318,7 @@
         const pantallaMensaje = document.getElementById('pantalla-mensaje');
         const svgNS = "http://www.w3.org/2000/svg";
 
-        // Dibujar primero todos los tallos (para que queden detrás de las flores)
+        // Tallos
         floresData.forEach((flor) => {
             const tallo = document.createElementNS(svgNS, "path");
             const controlX = (200 + flor.x) / 2 + (flor.x - 200) * 0.2;
@@ -339,13 +331,21 @@
             ramo.appendChild(tallo);
         });
 
-        // Dibujar cada margarita blanca encima de su tallo
+        // Margaritas blancas
         floresData.forEach((flor, index) => {
             const grupo = document.createElementNS(svgNS, "g");
-            grupo.setAttribute("class", "margarita-grupo");
+            grupo.setAttribute("class", index === 0 ? "margarita-grupo activa" : "margarita-grupo");
             grupo.setAttribute("transform", `translate(${flor.x}, ${flor.y}) scale(${flor.escala})`);
 
-            // Crear 12 pétalos blancos alrededor del centro
+            // Área táctil invisible más grande para que responda fácil al dedo en celular
+            const zonaToque = document.createElementNS(svgNS, "circle");
+            zonaToque.setAttribute("cx", "0");
+            zonaToque.setAttribute("cy", "0");
+            zonaToque.setAttribute("r", "34");
+            zonaToque.setAttribute("fill", "transparent");
+            grupo.appendChild(zonaToque);
+
+            // 12 pétalos blancos
             const numPetalos = 12;
             for (let p = 0; p < numPetalos; p++) {
                 const angulo = (360 / numPetalos) * p;
@@ -360,7 +360,7 @@
                 grupo.appendChild(petalo);
             }
 
-            // Centro amarillo brillante de la margarita
+            // Centro amarillo brillante
             const centro = document.createElementNS(svgNS, "circle");
             centro.setAttribute("cx", "0");
             centro.setAttribute("cy", "0");
@@ -368,24 +368,26 @@
             centro.setAttribute("fill", "url(#grad-centro)");
             grupo.appendChild(centro);
 
-            // Evento al presionar la flor
-            grupo.addEventListener('click', () => {
-                // Enciende la música automáticamente al tocar la primera flor
+            // Función que activa la flor tanto por clic como por toque táctil
+            const activarFlor = (e) => {
+                if (e.type === 'touchstart') e.preventDefault();
+                
                 if (!inicioAutomaticoHecho) {
                     encenderMusica();
                     inicioAutomaticoHecho = true;
                 }
 
-                // Quitar brillo activo de las demás
                 document.querySelectorAll('.margarita-grupo').forEach(el => el.classList.remove('activa'));
                 grupo.classList.add('activa');
 
-                // Mostrar mensaje con animación
                 pantallaMensaje.classList.remove('mensaje-animado');
                 void pantallaMensaje.offsetWidth;
                 pantallaMensaje.innerText = flor.mensaje;
                 pantallaMensaje.classList.add('mensaje-animado');
-            });
+            };
+
+            grupo.addEventListener('click', activarFlor);
+            grupo.addEventListener('touchstart', activarFlor, { passive: false });
 
             ramo.appendChild(grupo);
         });
