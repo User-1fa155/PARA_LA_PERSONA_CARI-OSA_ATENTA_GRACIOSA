@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 3 - Universo Navideño</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a1124 0%, #090612 65%, #020105 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none; /* Evita que el navegador haga scroll al arrastrar el dedo */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        canvas#universo {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        canvas#universo:active {
+            cursor: grabbing;
+        }
+
+        /* --- TÍTULO SUPERIOR --- */
+        .titulo-flotante {
+            position: fixed;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+            width: 90%;
+        }
+
+        .titulo-flotante h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 6vw, 2.3rem);
+            color: #fff8dc;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.8), 0 0 25px rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #fff8dc;
+            background: rgba(255, 215, 0, 0.12);
+            backdrop-filter: blur(5px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproductor-musica:hover {
+            background: rgba(255, 215, 0, 0.25);
+        }
+
+        @keyframes pulso-dorado {
+            0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 0 16px rgba(255, 215, 0, 0.95), 0 0 25px rgba(255, 255, 255, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.4); }
+        }
+
+        .reproduciendo {
+            animation: pulso-dorado 1.8s infinite;
+            border-color: #ffd700;
+        }
+
+        /* --- INDICACIÓN INFERIOR --- */
+        .guia-gesto {
+            position: fixed;
+            bottom: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 248, 220, 0.85);
+            font-size: 0.95rem;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+            pointer-events: none;
+            z-index: 20;
+            width: 90%;
+            animation: latidoSuave 2.5s infinite;
+        }
+
+        @keyframes latidoSuave {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(255, 215, 0, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            color: #fff8dc;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 30;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 215, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
+    <audio id="audio-regalo3" loop>
+        <!-- IMPORTANTE: Cambia 'cancion_regalo3.mp3' por el nombre exacto de tu archivo -->
+        <source src="regalo3.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="titulo-flotante">
+        <h1>✨ Día 3: TU Estrella ✨</h1>
+    </div>
+
+    <canvas id="universo"></canvas>
+
+    <div class="guia-gesto">👆 Desliza tu dedo para girar y explorar el universo</div>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+
+    <script>
+        /* =========================================
+           1. LÓGICA DE MÚSICA
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-regalo3');
+        let reproduciendo = false;
+        let inicioAutomaticoHecho = false;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Música sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando toque:", e));
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomaticoHecho = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        /* =========================================
+           2. FRASES Y STICKERS FLOTANTES (Personalízalos)
+           ========================================= */
+        const frasesNavidenas = [
+            "Eres el respaldo de mi servidor ✨",
+            "for(int i=0; i<10000000; i++ ) cout <<te quiero ; 🎄",
+            "mi cariño es como el while pero sin el brack  🐞",
+            "Eres mi if en mi vida 🌟",
+            "Eres magia pura ❄️",
+            "Eres como un codigo q funciona a la primera 💫",
+            "consante int tiempo = infinito 🧸",
+            "Eres como mi variable englobada 🎁",
+            "Mi mejor regalo es el timpo q tenemos compartido 🪷",
+            "Tus histirias siempre me ayudan a relaharme  ⭐"
+        ];
+
+        const stickers = ["🎄 🎄 ", "⭐ ⭐", "❄️ ❄️ ❄️", "🫶 🫶", "🎁", "🦔 🦔", "✨ ✨", "🔔 🔔", "🌷 🌷", "🎅"];
+
+        /* =========================================
+           3. MOTOR 3D DE PARTÍCULAS EN CANVAS
+           ========================================= */
+        const canvas = document.getElementById('universo');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        function redimensionar() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        const particulas = [];
+        const elementosTexto = [];
+
+        // A) CREAR ESTRELLA NAVIDEÑA 3D DE PARTÍCULAS EN EL CENTRO
+        const puntas = 5;
+        const radioExterno = 95;
+        const radioInterno = 42;
+        const particulasEstrella = 520;
+
+        for (let i = 0; i < particulasEstrella; i++) {
+            // Elegir un segmento del contorno de la estrella de 5 puntas
+            const segmento = Math.floor(Math.random() * (puntas * 2));
+            const angulo1 = (segmento * Math.PI) / puntas - Math.PI / 2;
+            const angulo2 = ((segmento + 1) * Math.PI) / puntas - Math.PI / 2;
+            const r1 = segmento % 2 === 0 ? radioExterno : radioInterno;
+            const r2 = (segmento + 1) % 2 === 0 ? radioExterno : radioInterno;
+
+            const t = Math.random();
+            // Mezclamos contorno con relleno interior suave
+            const factorRelleno = Math.random() > 0.35 ? 1 : Math.sqrt(Math.random());
+            const x = ((1 - t) * r1 * Math.cos(angulo1) + t * r2 * Math.cos(angulo2)) * factorRelleno;
+            const y = (((1 - t) * r1 * Math.sin(angulo1) + t * r2 * Math.sin(angulo2)) * factorRelleno) - 35;
+            const z = (Math.random() - 0.5) * 35; // Grosor 3D de la estrella
+
+            particulas.push({
+                x, y, z,
+                baseX: x, baseY: y, baseZ: z,
+                size: Math.random() * 2.2 + 1,
+                color: Math.random() > 0.35 ? '#ffd700' : '#ffffff',
+                tipo: 'estrella',
+                fase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // B) CREAR GALAXIA / AGUJERO NEGRO ESPIRAL ABAJO (DORADO Y BLANCO)
+        const particulasGalaxia = 650;
+        const brazos = 4; // Brazos espirales tipo remolino
+
+        for (let i = 0; i < particulasGalaxia; i++) {
+            const radio = Math.random() * 220 + 28; // Deja el centro oscuro como agujero negro
+            const brazo = i % brazos;
+            const anguloBrazo = (brazo / brazos) * Math.PI * 2;
+            const giro = radio * 0.022;
+            const dispersion = (Math.random() - 0.5) * 0.65;
+            const angulo = anguloBrazo + giro + dispersion;
+
+            const x = Math.cos(angulo) * radio;
+            const z = Math.sin(angulo) * radio;
+            const y = 135 + (Math.random() - 0.5) * 14; // Ubicado en la parte inferior
+
+            particulas.push({
+                x, y, z,
+                radio, angulo,
+                velocidad: 0.008 + (180 / (radio + 40)) * 0.004,
+                size: Math.random() * 2 + 0.8,
+                color: Math.random() > 0.4 ? '#ffcf40' : '#ffffff',
+                tipo: 'galaxia'
+            });
+        }
+
+        // C) CREAR ESTRELLAS DE FONDO LEJANAS
+        for (let i = 0; i < 120; i++) {
+            particulas.push({
+                x: (Math.random() - 0.5) * 900,
+                y: (Math.random() - 0.5) * 900,
+                z: (Math.random() - 0.5) * 900,
+                size: Math.random() * 1.5 + 0.5,
+                color: Math.random() > 0.5 ? '#fff8dc' : '#ffffff',
+                tipo: 'fondo'
+            });
+        }
+
+        // D) CREAR NUBE 3D DE PALABRAS Y STICKERS FLOTANTES
+        const totalItems = frasesNavidenas.length + stickers.length;
+        for (let i = 0; i < totalItems; i++) {
+            const esFrase = i < frasesNavidenas.length;
+            const contenido = esFrase ? frasesNavidenas[i] : stickers[i - frasesNavidenas.length];
+
+            // Distribución esférica alrededor de la escena
+            const phi = Math.acos(-1 + (2 * i) / totalItems);
+            const theta = Math.sqrt(totalItems * Math.PI) * phi;
+            const distancia = esFrase ? 210 + (i % 3) * 35 : 175 + (i % 4) * 30;
+
+            elementosTexto.push({
+                x: distancia * Math.cos(theta) * Math.sin(phi),
+                y: distancia * Math.cos(phi) * 0.75,
+                z: distancia * Math.sin(theta) * Math.sin(phi),
+                texto: contenido,
+                esFrase: esFrase
+            });
+        }
+
+        /* =========================================
+           4. CONTROL TÁCTIL / MOUSE PARA ROTAR EL PUNTO DE VISTA
+           ========================================= */
+        let rotY = 0;
+        let rotX = 0.12;
+        let velRotY = 0.004; // Giro automático suave
+        let velRotX = 0;
+        let arrastrando = false;
+        let prevX = 0;
+        let prevY = 0;
+
+        function iniciarArrastre(x, y) {
+            arrastrando = true;
+            prevX = x;
+            prevY = y;
+            if (!inicioAutomaticoHecho) {
+                encenderMusica();
+                inicioAutomaticoHecho = true;
+            }
+        }
+
+        function moverArrastre(x, y) {
+            if (!arrastrando) return;
+            const deltaX = x - prevX;
+            const deltaY = y - prevY;
+            velRotY = deltaX * 0.005;
+            velRotX = deltaY * 0.005;
+            rotY += velRotY;
+            rotX += velRotX;
+            // Limitar inclinación vertical para no voltear de cabeza el agujero negro
+            rotX = Math.max(-0.45, Math.min(0.65, rotX));
+            prevX = x;
+            prevY = y;
+        }
+
+        function terminarArrastre() {
+            arrastrando = false;
+        }
+
+        // Eventos táctiles (Celular)
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) {
+                moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', terminarArrastre);
+
+        // Eventos de mouse (Computadora)
+        canvas.addEventListener('mousedown', (e) => iniciarArrastre(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moverArrastre(e.clientX, e.clientY));
+        window.addEventListener('mouseup', terminarArrastre);
+
+        /* =========================================
+           5. PROYECCIÓN 3D Y BUCLE DE ANIMACIÓN
+           ========================================= */
+        function proyectar(x, y, z) {
+            // Rotación en Y (horizontal)
+            const cosY = Math.cos(rotY);
+            const sinY = Math.sin(rotY);
+            const x1 = x * cosY - z * sinY;
+            const z1 = z * cosY + x * sinY;
+
+            // Rotación en X (vertical)
+            const cosX = Math.cos(rotX);
+            const sinX = Math.sin(rotX);
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = z1 * cosX + y * sinX;
+
+            const fov = 420;
+            const escala = fov / (fov + z2 + 260);
+            return {
+                px: width / 2 + x1 * escala,
+                py: height / 2 + y2 * escala,
+                escala: escala,
+                z: z2
+            };
+        }
+
+        let tiempo = 0;
+
+        function animar() {
+            ctx.clearRect(0, 0, width, height);
+            tiempo += 0.03;
+
+            // Inercia suave al soltar el dedo
+            if (!arrastrando) {
+                rotY += velRotY;
+                rotX += velRotX;
+                rotX = Math.max(-0.45, Math.min(0.65, rotX));
+                velRotY *= 0.96;
+                velRotX *= 0.92;
+                // Mantener un giro automático muy suave cuando se detiene
+                if (Math.abs(velRotY) < 0.003) {
+                    velRotY = velRotY >= 0 ? 0.003 : -0.003;
+                }
+            }
+
+            // Dibujar halo oscuro del agujero negro en la base
+            const centroAgujero = proyectar(0, 135, 0);
+            if (centroAgujero.escala > 0) {
+                const gradAgujero = ctx.createRadialGradient(
+                    centroAgujero.px, centroAgujero.py, 2 * centroAgujero.escala,
+                    centroAgujero.px, centroAgujero.py, 55 * centroAgujero.escala
+                );
+                gradAgujero.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+                gradAgujero.addColorStop(0.6, 'rgba(255, 215, 0, 0.18)');
+                gradAgujero.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = gradAgujero;
+                ctx.beginPath();
+                ctx.ellipse(centroAgujero.px, centroAgujero.py, 65 * centroAgujero.escala, 26 * centroAgujero.escala, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Actualizar y dibujar partículas
+            particulas.forEach(p => {
+                if (p.tipo === 'galaxia') {
+                    p.angulo += p.velocidad;
+                    p.x = Math.cos(p.angulo) * p.radio;
+                    p.z = Math.sin(p.angulo) * p.radio;
+                } else if (p.tipo === 'estrella') {
+                    // Latido sutil de las partículas de la estrella
+                    const pulso = 1 + Math.sin(tiempo * 2 + p.fase) * 0.04;
+                    p.x = p.baseX * pulso;
+                    p.y = p.baseY * pulso;
+                }
+
+                const proj = proyectar(p.x, p.y, p.z);
+                if (proj.escala > 0) {
+                    ctx.beginPath();
+                    ctx.arc(proj.px, proj.py, Math.max(0.6, p.size * proj.escala), 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = Math.min(1, Math.max(0.15, proj.escala * 1.1));
+                    ctx.shadowBlur = p.tipo === 'fondo' ? 0 : 8;
+                    ctx.shadowColor = p.color;
+                    ctx.fill();
+                }
+            });
+
+            ctx.shadowBlur = 0;
+
+            // Ordenar textos y stickers por profundidad (los más lejanos primero)
+            const textosProyectados = elementosTexto.map(item => ({
+                ...item,
+                proj: proyectar(item.x, item.y, item.z)
+            })).sort((a, b) => b.proj.z - a.proj.z);
+
+            // Dibujar palabras y stickers flotantes
+            textosProyectados.forEach(item => {
+                const { px, py, escala } = item.proj;
+                if (escala > 0.25) {
+                    const opacidad = Math.min(1, Math.max(0.2, (escala - 0.25) * 1.35));
+                    ctx.globalAlpha = opacidad;
+
+                    if (item.esFrase) {
+                        const fontSize = Math.max(10, Math.round(15 * escala));
+                        ctx.font = `700 ${fontSize}px 'Quicksand', sans-serif`;
+                        ctx.fillStyle = '#fff8dc';
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = 'rgba(255, 215, 0, 0.85)';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(item.texto, px, py);
+                    } else {
+                        const stickerSize = Math.max(14, Math.round(26 * escala));
+                        ctx.font = `${stickerSize}px Arial`;
+                        ctx.shadowBlur = 8;
+                        ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(item.texto, px, py);
+                    }
+                }
+            });
+
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+    </script>
+
+</body>
+</html>
