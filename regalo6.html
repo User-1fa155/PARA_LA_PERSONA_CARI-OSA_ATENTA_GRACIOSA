@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 6 - Snowman</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #040914 0%, #0b192c 45%, #162b44 80%, #0d1b2a 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        canvas#lienzo-snowman {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #e0f2fe;
+            background: rgba(125, 211, 252, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproduciendo {
+            animation: pulso-hielo 1.8s infinite;
+            border-color: #bae6fd;
+        }
+
+        @keyframes pulso-hielo {
+            0% { box-shadow: 0 0 5px rgba(125, 211, 252, 0.4); }
+            50% { box-shadow: 0 0 18px rgba(125, 211, 252, 0.95), 0 0 28px rgba(255, 255, 255, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(125, 211, 252, 0.4); }
+        }
+
+        /* --- ENCABEZADO --- */
+        .encabezado {
+            position: fixed;
+            top: 54px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 6vw, 2.2rem);
+            color: #f0f9ff;
+            text-shadow: 0 0 14px rgba(186, 230, 253, 0.9), 0 0 28px rgba(255, 255, 255, 0.45);
+        }
+
+        /* --- FRASE INFERIOR --- */
+        .caja-frase {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 430px;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+            background: rgba(10, 18, 34, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(186, 230, 253, 0.35);
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: clamp(0.9rem, 3.6vw, 1.04rem);
+            color: #f8fafc;
+            text-shadow: 0 0 8px rgba(186, 230, 253, 0.5);
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(125, 211, 252, 0.16);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            color: #e0f2fe;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 30;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(125, 211, 252, 0.3);
+        }
+
+        /* --- BOTÓN CAMBIAR FIGURA --- */
+        .btn-forma {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: rgba(251, 113, 133, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(251, 113, 133, 0.55);
+            color: #ffe4e6;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            z-index: 30;
+            transition: 0.2s;
+        }
+
+        .btn-forma:hover {
+            transform: scale(1.05);
+            background: rgba(251, 113, 133, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar Snowman</div>
+    <audio id="audio-snowman" loop>
+        <source src="cancion_regalo6nieve.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="encabezado">
+        <h1>⛄ Don't Cry, Snowman ❄️</h1>
+    </div>
+
+    <canvas id="lienzo-snowman"></canvas>
+
+    <div class="caja-frase" id="texto-frase">
+        Toca la pantalla para encender la música y ver nuestra aldea navideña ❄️
+    </div>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+    <button class="btn-forma" onclick="siguienteFase()">✨ Cambiar figura</button>
+
+    <script>
+        /* =========================================
+           1. MÚSICA Y FRASES
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-snowman');
+        const cajaFrase = document.getElementById('texto-frase');
+        let reproduciendo = false;
+        let inicioAutomatico = false;
+
+        const frasesTrend = [
+            "Que bonita cancion (yo la escribi XD  ",
+            "Incluso en la noche más fría, contigo todo se siente cálido 🏡",
+            "Pasa tu dedo por la aldea para jugar con la nieve ultra relista 4k",
+            "Nunca te derritas, porque eres mi persona favorita 💖"
+        ];
+        let indiceFrase = 0;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Snowman sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando interacción:", e));
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomatico = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Snowman pausado';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        /* =========================================
+           2. CANVAS Y ELEMENTOS DEL PAISAJE
+           ========================================= */
+        const canvas = document.getElementById('lienzo-snowman');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+
+        const totalParticulas = 950;
+        const particulas = [];
+        const coposFondo = [];
+        const estrellasCielo = [];
+        const humoChimenea = [];
+        const chispasToque = [];
+        let modo = 0; // 0 = nieve libre, 1 = aldea completa, 2 = corazón
+
+        // Estrellas parpadeando en el cielo
+        for (let i = 0; i < 60; i++) {
+            estrellasCielo.push({
+                x: Math.random(),
+                y: Math.random() * 0.55,
+                r: Math.random() * 1.4 + 0.4,
+                fase: Math.random() * Math.PI * 2,
+                vel: Math.random() * 0.03 + 0.015
+            });
+        }
+
+        // Copos de nieve con profundidad (pequeños lentos y grandes rápidos)
+        for (let i = 0; i < 95; i++) {
+            const prof = Math.random();
+            coposFondo.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: 0.7 + prof * 2.1,
+                vy: 0.4 + prof * 1.7,
+                vx: (Math.random() - 0.5) * 0.7,
+                alpha: 0.25 + prof * 0.65,
+                osc: Math.random() * Math.PI * 2
+            });
+        }
+
+        // Partículas principales que forman las figuras
+        for (let i = 0; i < totalParticulas; i++) {
+            particulas.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                vx: (Math.random() - 0.5) * 1.8,
+                vy: Math.random() * 1.4 + 0.4,
+                tx: 0,
+                ty: 0,
+                color: '#ffffff',
+                size: Math.random() * 2.0 + 1.0
+            });
+        }
+
+        function getMedidas() {
+            const cx = w / 2;
+            const cy = h / 2 + 30;
+            const escala = Math.min(w, h) / 430;
+            const sueloY = cy + 98 * escala;
+            return { cx, cy, escala, sueloY };
+        }
+
+        function calcularObjetivos() {
+            const { cx, cy, escala, sueloY } = getMedidas();
+            const cabX = cx - 108 * escala;
+            const snowX = cx + 10 * escala;
+            const pinoX = cx + 115 * escala;
+
+            particulas.forEach((p, i) => {
+                if (modo === 1) {
+                    const r = i / totalParticulas;
+
+                    // --- A) MUÑECO DE NIEVE (Centro) ---
+                    if (r < 0.34) {
+                        const sub = r / 0.34;
+                        if (sub < 0.44) {
+                            const ang = Math.random() * Math.PI * 2;
+                            const rad = (Math.random() > 0.25 ? 1 : Math.sqrt(Math.random())) * 42 * escala;
+                            p.tx = snowX + Math.cos(ang) * rad;
+                            p.ty = sueloY - 38 * escala + Math.sin(ang) * rad;
+                            p.color = '#ffffff';
+                        } else if (sub < 0.74) {
+                            const ang = Math.random() * Math.PI * 2;
+                            const rad = (Math.random() > 0.25 ? 1 : Math.sqrt(Math.random())) * 28 * escala;
+                            p.tx = snowX + Math.cos(ang) * rad;
+                            p.ty = sueloY - 98 * escala + Math.sin(ang) * rad;
+                            p.color = '#f0f9ff';
+                        } else if (sub < 0.85) {
+                            // Sombrero de copa
+                            if (Math.random() > 0.35) {
+                                p.tx = snowX + (Math.random() - 0.5) * 38 * escala;
+                                p.ty = sueloY - 125 * escala - Math.random() * 24 * escala;
+                            } else {
+                                p.tx = snowX + (Math.random() - 0.5) * 64 * escala;
+                                p.ty = sueloY - 123 * escala + (Math.random() - 0.5) * 5 * escala;
+                            }
+                            p.color = '#7dd3fc';
+                        } else if (sub < 0.92) {
+                            // Bufanda roja
+                            p.tx = snowX + (Math.random() - 0.5) * 54 * escala;
+                            p.ty = sueloY - 72 * escala + (Math.random() - 0.5) * 9 * escala;
+                            p.color = '#fb7185';
+                        } else if (sub < 0.96) {
+                            // Nariz de zanahoria
+                            const t = Math.random();
+                            p.tx = snowX + (2 + t * 22) * escala;
+                            p.ty = sueloY - 98 * escala + (Math.random() - 0.5) * (1 - t) * 8 * escala;
+                            p.color = '#fb923c';
+                        } else {
+                            // Ojos y botones
+                            const idx = i % 5;
+                            if (idx === 0) { p.tx = snowX - 10 * escala; p.ty = sueloY - 106 * escala; }
+                            else if (idx === 1) { p.tx = snowX + 10 * escala; p.ty = sueloY - 106 * escala; }
+                            else { p.tx = snowX; p.ty = sueloY - (58 - (idx - 2) * 16) * escala; }
+                            p.color = '#fde047';
+                        }
+                    }
+                    // --- B) CABAÑA NAVIDEÑA (Izquierda) ---
+                    else if (r < 0.62) {
+                        const sub = (r - 0.34) / 0.28;
+                        if (sub < 0.45) {
+                            p.tx = cabX + (Math.random() - 0.5) * 92 * escala;
+                            p.ty = sueloY - Math.random() * 62 * escala;
+                            p.color = '#b45309';
+                        } else if (sub < 0.72) {
+                            const t = Math.random();
+                            const anchoNivel = (1 - t) * 118 * escala;
+                            p.tx = cabX + (Math.random() - 0.5) * anchoNivel;
+                            p.ty = sueloY - 62 * escala - t * 44 * escala;
+                            p.color = t > 0.72 || Math.random() > 0.45 ? '#e2e8f0' : '#78350f';
+                        } else if (sub < 0.86) {
+                            const lado = Math.random() > 0.5 ? 24 : -24;
+                            p.tx = cabX + lado * escala + (Math.random() - 0.5) * 18 * escala;
+                            p.ty = sueloY - 38 * escala + (Math.random() - 0.5) * 18 * escala;
+                            p.color = '#fde047';
+                        } else if (sub < 0.94) {
+                            p.tx = cabX + (Math.random() - 0.5) * 16 * escala;
+                            p.ty = sueloY - Math.random() * 28 * escala;
+                            p.color = '#7c2d12';
+                        } else {
+                            // Chimenea sólida
+                            p.tx = cabX + 26 * escala + (Math.random() - 0.5) * 12 * escala;
+                            p.ty = sueloY - 84 * escala - Math.random() * 18 * escala;
+                            p.color = '#94a3b8';
+                        }
+                    }
+                    // --- C) PINO DE NAVIDAD (Derecha) ---
+                    else if (r < 0.84) {
+                        const sub = (r - 0.62) / 0.22;
+                        if (sub < 0.88) {
+                            const t = Math.random();
+                            const anchoPino = (1 - t) * 76 * escala;
+                            p.tx = pinoX + (Math.random() - 0.5) * anchoPino;
+                            p.ty = sueloY - 12 * escala - t * 112 * escala;
+                            if (Math.random() > 0.82) {
+                                const colores = ['#fb7185', '#fde047', '#38bdf8', '#f472b6'];
+                                p.color = colores[i % colores.length];
+                            } else {
+                                p.color = Math.random() > 0.5 ? '#22c55e' : '#15803d';
+                            }
+                        } else if (sub < 0.95) {
+                            p.tx = pinoX + (Math.random() - 0.5) * 12 * escala;
+                            p.ty = sueloY - Math.random() * 14 * escala;
+                            p.color = '#78350f';
+                        } else {
+                            p.tx = pinoX + (Math.random() - 0.5) * 10 * escala;
+                            p.ty = sueloY - 126 * escala + (Math.random() - 0.5) * 10 * escala;
+                            p.color = '#fef08a';
+                        }
+                    }
+                    // --- D) POSTES Y NIEVE DEL SUELO ---
+                    else {
+                        const postIzqX = Math.max(24, cx - 168 * escala);
+                        const postDerX = Math.min(w - 24, cx + 168 * escala);
+                        const postTopY = sueloY - 168 * escala;
+                        const sub = (r - 0.84) / 0.16;
+
+                        if (sub < 0.16) {
+                            p.tx = postIzqX + (Math.random() - 0.5) * 4;
+                            p.ty = postTopY + Math.random() * (sueloY - postTopY);
+                            p.color = '#94a3b8';
+                        } else if (sub < 0.32) {
+                            p.tx = postDerX + (Math.random() - 0.5) * 4;
+                            p.ty = postTopY + Math.random() * (sueloY - postTopY);
+                            p.color = '#94a3b8';
+                        } else {
+                            p.tx = Math.random() * w;
+                            p.ty = sueloY + (Math.random() - 0.5) * 10 * escala;
+                            p.color = '#e0f2fe';
+                        }
+                    }
+                } else if (modo === 2) {
+                    // --- CORAZÓN LUMINOSO ---
+                    const t = (i / totalParticulas) * Math.PI * 2;
+                    const relleno = Math.random() > 0.3 ? 1 : Math.sqrt(Math.random());
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    p.tx = cx + hx * 6.0 * escala * relleno;
+                    p.ty = cy - 20 * escala + hy * 6.0 * escala * relleno;
+                    p.color = Math.random() > 0.3 ? '#fb7185' : '#ffffff';
+                }
+            });
+        }
+
+        function redimensionar() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            calcularObjetivos();
+        }
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        modo = 0;
+        setTimeout(() => {
+            modo = 1;
+            calcularObjetivos();
+            cajaFrase.innerText = frasesTrend[0];
+        }, 1200);
+
+        function siguienteFase() {
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+            modo = (modo + 1) % 3;
+            calcularObjetivos();
+            indiceFrase = (indiceFrase + 1) % frasesTrend.length;
+            cajaFrase.innerText = modo === 0 ? "Dejando caer la nieve... ❄️" : frasesTrend[indiceFrase];
+        }
+
+        /* =========================================
+           3. ESCENARIO: AURORA, LUNA, MONTAÑAS, FAROL Y REGALOS
+           ========================================= */
+        let tiempo = 0;
+
+        function dibujarFondoInvernal() {
+            const { cx, escala, sueloY } = getMedidas();
+
+            // 1. Estrellas parpadeando
+            estrellasCielo.forEach(e => {
+                e.fase += e.vel;
+                const alpha = 0.25 + ((Math.sin(e.fase) + 1) * 0.37);
+                ctx.beginPath();
+                ctx.arc(e.x * w, e.y * h, e.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.fill();
+            });
+
+            // 2. Aurora boreal muy suave
+            ctx.save();
+            ctx.globalAlpha = 0.16;
+            const gradAurora = ctx.createLinearGradient(0, h * 0.1, w, h * 0.38);
+            gradAurora.addColorStop(0, '#38bdf8');
+            gradAurora.addColorStop(0.5, '#34d399');
+            gradAurora.addColorStop(1, '#818cf8');
+            ctx.fillStyle = gradAurora;
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.28);
+            for (let x = 0; x <= w; x += 24) {
+                const y = h * 0.22 + Math.sin(x * 0.008 + tiempo * 0.6) * 28 + Math.cos(x * 0.015 - tiempo * 0.4) * 14;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h * 0.42);
+            ctx.lineTo(0, h * 0.42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 3. Luna llena con halo brillante
+            const lunaX = w * 0.78;
+            const lunaY = h * 0.20;
+            const lunaR = Math.min(w, h) * 0.065;
+            const haloLuna = ctx.createRadialGradient(lunaX, lunaY, lunaR * 0.5, lunaX, lunaY, lunaR * 3.2);
+            haloLuna.addColorStop(0, 'rgba(224, 242, 254, 0.35)');
+            haloLuna.addColorStop(1, 'rgba(224, 242, 254, 0)');
+            ctx.fillStyle = haloLuna;
+            ctx.beginPath();
+            ctx.arc(lunaX, lunaY, lunaR * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(lunaX, lunaY, lunaR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Montañas nevadas en capas al fondo
+            ctx.fillStyle = '#0f2036';
+            ctx.beginPath();
+            ctx.moveTo(0, sueloY);
+            ctx.lineTo(w * 0.16, sueloY - 125 * escala);
+            ctx.lineTo(w * 0.35, sueloY - 40 * escala);
+            ctx.lineTo(w * 0.52, sueloY - 145 * escala);
+            ctx.lineTo(w * 0.74, sueloY - 50 * escala);
+            ctx.lineTo(w * 0.88, sueloY - 115 * escala);
+            ctx.lineTo(w, sueloY - 30 * escala);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // 5. Colina nevada del suelo
+            const gradSuelo = ctx.createLinearGradient(0, sueloY - 10, 0, h);
+            gradSuelo.addColorStop(0, '#cbd5e1');
+            gradSuelo.addColorStop(0.25, '#94a3b8');
+            gradSuelo.addColorStop(1, '#1e293b');
+            ctx.fillStyle = gradSuelo;
+            ctx.beginPath();
+            ctx.moveTo(0, sueloY + 4 * escala);
+            ctx.quadraticCurveTo(cx, sueloY - 14 * escala, w, sueloY + 6 * escala);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function dibujarDetallesAldea() {
+            const { cx, escala, sueloY } = getMedidas();
+            const cabX = cx - 108 * escala;
+            const pinoX = cx + 115 * escala;
+
+            // 1. Valla de madera nevada detrás
+            ctx.strokeStyle = 'rgba(148, 118, 92, 0.75)';
+            ctx.lineWidth = 3 * escala;
+            ctx.beginPath();
+            ctx.moveTo(cx - 58 * escala, sueloY - 18 * escala);
+            ctx.lineTo(cx + 68 * escala, sueloY - 18 * escala);
+            ctx.stroke();
+            for (let x = -54; x <= 64; x += 18) {
+                ctx.beginPath();
+                ctx.moveTo(cx + x * escala, sueloY);
+                ctx.lineTo(cx + x * escala, sueloY - 26 * escala);
+                ctx.stroke();
+            }
+
+            // 2. Resplandor cálido de las ventanas de la cabaña
+            const glowCab = ctx.createRadialGradient(cabX, sueloY - 35 * escala, 6, cabX, sueloY - 35 * escala, 68 * escala);
+            glowCab.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
+            glowCab.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = glowCab;
+            ctx.beginPath();
+            ctx.arc(cabX, sueloY - 35 * escala, 68 * escala, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3. Farol navideño encendido junto al camino
+            const farolX = cx - 42 * escala;
+            const farolTopY = sueloY - 58 * escala;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.5 * escala;
+            ctx.beginPath();
+            ctx.moveTo(farolX, sueloY);
+            ctx.lineTo(farolX, farolTopY);
+            ctx.stroke();
+
+            const pulsoFarol = 0.85 + Math.sin(tiempo * 4) * 0.15;
+            const glowFarol = ctx.createRadialGradient(farolX, farolTopY, 2, farolX, farolTopY, 36 * escala * pulsoFarol);
+            glowFarol.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+            glowFarol.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = glowFarol;
+            ctx.beginPath();
+            ctx.arc(farolX, farolTopY, 36 * escala * pulsoFarol, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(farolX, farolTopY, 4.5 * escala, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Regalos bajo el pino
+            const dibujarRegalo = (rx, ry, rw, rh, colCaja, colLazo) => {
+                ctx.fillStyle = colCaja;
+                ctx.fillRect(rx, ry - rh, rw, rh);
+                ctx.fillStyle = colLazo;
+                ctx.fillRect(rx + rw * 0.42, ry - rh, rw * 0.16, rh);
+                ctx.fillRect(rx, ry - rh * 0.58, rw, rh * 0.16);
+            };
+            dibujarRegalo(pinoX - 28 * escala, sueloY + 2 * escala, 18 * escala, 15 * escala, '#e11d48', '#fde047');
+            dibujarRegalo(pinoX - 6 * escala, sueloY + 3 * escala, 22 * escala, 18 * escala, '#0284c7', '#f8fafc');
+            dibujarRegalo(pinoX + 18 * escala, sueloY + 2 * escala, 15 * escala, 13 * escala, '#7c3aed', '#fbcfe8');
+
+            // 5. Humo suave animado saliendo de la chimenea
+            if (Math.random() < 0.12) {
+                humoChimenea.push({
+                    x: cabX + 26 * escala,
+                    y: sueloY - 102 * escala,
+                    r: 4 * escala,
+                    vx: 0.35 + Math.random() * 0.35,
+                    vy: -0.7 - Math.random() * 0.5,
+                    life: 1
+                });
+            }
+            for (let i = humoChimenea.length - 1; i >= 0; i--) {
+                const hmu = humoChimenea[i];
+                hmu.x += hmu.vx;
+                hmu.y += hmu.vy;
+                hmu.r += 0.25 * escala;
+                hmu.life -= 0.011;
+                if (hmu.life <= 0) {
+                    humoChimenea.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(hmu.x, hmu.y, hmu.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 232, 240, ${hmu.life * 0.38})`;
+                    ctx.fill();
+                }
+            }
+
+            // 6. Cable curvo de poste a poste con luces navideñas
+            const postIzqX = Math.max(24, cx - 168 * escala);
+            const postDerX = Math.min(w - 24, cx + 168 * escala);
+            const postTopY = sueloY - 168 * escala;
+            const controlY = postTopY + 34 * escala;
+
+            ctx.beginPath();
+            ctx.moveTo(postIzqX, postTopY);
+            ctx.quadraticCurveTo(cx, controlY, postDerX, postTopY);
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.6)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            const coloresLuces = ['#fde047', '#fb7185', '#38bdf8', '#4ade80', '#f472b6'];
+            const numFocos = 13;
+            for (let i = 1; i < numFocos; i++) {
+                const t = i / numFocos;
+                const fx = (1 - t) * (1 - t) * postIzqX + 2 * (1 - t) * t * cx + t * t * postDerX;
+                const fy = (1 - t) * (1 - t) * postTopY + 2 * (1 - t) * t * controlY + t * t * postTopY;
+                const color = coloresLuces[i % coloresLuces.length];
+                const brillo = 0.55 + Math.sin(tiempo * 3 + i * 1.1) * 0.45;
+
+                ctx.beginPath();
+                ctx.arc(fx, fy + 4, 9 * brillo, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.globalAlpha = 0.28 * brillo;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(fx, fy + 4, 3.3, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.globalAlpha = 0.8 + 0.2 * brillo;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = color;
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+        }
+
+        /* =========================================
+           4. INTERACCIÓN TÁCTIL Y BUCLE PRINCIPAL
+           ========================================= */
+        let puntero = { x: -999, y: -999 };
+
+        function soltarChispas(x, y) {
+            for (let i = 0; i < 6; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const vel = 0.8 + Math.random() * 2.2;
+                chispasToque.push({
+                    x, y,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel,
+                    r: 1.5 + Math.random() * 1.5,
+                    color: i % 2 === 0 ? '#fef08a' : '#bae6fd',
+                    life: 1
+                });
+            }
+        }
+
+        function actualizarPuntero(x, y, conChispas = false) {
+            puntero.x = x;
+            puntero.y = y;
+            if (conChispas) soltarChispas(x, y);
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+        }
+
+        canvas.addEventListener('touchstart', (e) => actualizarPuntero(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
+        canvas.addEventListener('touchmove', (e) => actualizarPuntero(e.touches[0].clientX, e.touches[0].clientY, false), { passive: true });
+        canvas.addEventListener('touchend', () => { puntero.x = -999; puntero.y = -999; });
+        canvas.addEventListener('mousedown', (e) => actualizarPuntero(e.clientX, e.clientY, true));
+        canvas.addEventListener('mousemove', (e) => actualizarPuntero(e.clientX, e.clientY, false));
+        canvas.addEventListener('mouseleave', () => { puntero.x = -999; puntero.y = -999; });
+
+        function animar() {
+            tiempo += 0.03;
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Fondo invernal (estrellas, aurora, luna, montañas, suelo)
+            dibujarFondoInvernal();
+
+            // 2. Detalles navideños (valla, luz cabaña, farol, regalos, humo, cable con luces)
+            if (modo === 1) {
+                dibujarDetallesAldea();
+            }
+
+            // 3. Partículas formando el muñeco, cabaña, pino y postes
+            particulas.forEach(p => {
+                if (modo === 0) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+                    if (p.x > w) p.x = 0;
+                    if (p.x < 0) p.x = w;
+                    p.color = '#ffffff';
+                } else {
+                    p.x += (p.tx - p.x) * 0.06;
+                    p.y += (p.ty - p.y) * 0.06;
+
+                    const dx = p.x - puntero.x;
+                    const dy = p.y - puntero.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 60 && dist > 0) {
+                        const fuerza = (60 - dist) / 60;
+                        p.x += (dx / dist) * fuerza * 12;
+                        p.y += (dy / dist) * fuerza * 12;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 7;
+                ctx.shadowColor = p.color;
+                ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+
+            // 4. Nieve cayendo en primer plano
+            coposFondo.forEach(c => {
+                c.osc += 0.02;
+                c.y += c.vy;
+                c.x += c.vx + Math.sin(c.osc) * 0.3;
+                if (c.y > h) { c.y = -5; c.x = Math.random() * w; }
+                if (c.x > w) c.x = 0;
+                if (c.x < 0) c.x = w;
+
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+                ctx.fill();
+            });
+
+            // 5. Chispas al tocar la pantalla
+            for (let i = chispasToque.length - 1; i >= 0; i--) {
+                const ch = chispasToque[i];
+                ch.x += ch.vx;
+                ch.y += ch.vy;
+                ch.life -= 0.03;
+                if (ch.life <= 0) {
+                    chispasToque.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(ch.x, ch.y, ch.r, 0, Math.PI * 2);
+                    ctx.fillStyle = ch.color;
+                    ctx.globalAlpha = ch.life;
+                    ctx.fill();
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+    </script>
+
+</body>
+</html>

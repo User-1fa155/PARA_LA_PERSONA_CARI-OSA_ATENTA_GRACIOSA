@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 7 - Linternas Flotantes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #040614 0%, #0b1026 48%, #161838 72%, #070917 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        canvas#cielo-linternas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #fef3c7;
+            background: rgba(245, 158, 11, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproduciendo {
+            animation: pulso-dorado 1.8s infinite;
+            border-color: #fde68a;
+        }
+
+        @keyframes pulso-dorado {
+            0% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.9), 0 0 28px rgba(254, 243, 199, 0.5); }
+            100% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.4); }
+        }
+
+        /* --- CONTADOR DE LINTERNAS --- */
+        .contador-linternas {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.14);
+            backdrop-filter: blur(6px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 30;
+        }
+
+        /* --- ENCABEZADO Y TARJETA DE MENSAJE --- */
+        .panel-superior {
+            position: fixed;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 440px;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: clamp(1.45rem, 5.8vw, 2.1rem);
+            color: #fef3c7;
+            text-shadow: 0 0 14px rgba(251, 191, 36, 0.85), 0 0 28px rgba(245, 158, 11, 0.45);
+        }
+
+        .caja-mensaje {
+            min-height: 70px;
+            background: rgba(15, 18, 38, 0.62);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 15px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.9rem, 3.5vw, 1.02rem);
+            line-height: 1.4;
+            color: #fffbeb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+        }
+
+        .mensaje-animado {
+            animation: aparecerTexto 0.4s ease-out;
+        }
+
+        @keyframes aparecerTexto {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- INDICACIÓN INFERIOR --- */
+        .guia-inferior {
+            position: fixed;
+            bottom: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            text-align: center;
+            font-size: 0.88rem;
+            color: rgba(254, 243, 199, 0.9);
+            text-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+            pointer-events: none;
+            z-index: 20;
+            animation: parpadeoSuave 2.5s infinite;
+        }
+
+        @keyframes parpadeoSuave {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(245, 158, 11, 0.16);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fef3c7;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 30;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(245, 158, 11, 0.3);
+        }
+
+        /* --- BOTÓN LLUVIA DE LINTERNAS --- */
+        .btn-lluvia {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: rgba(251, 191, 36, 0.22);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(253, 230, 138, 0.6);
+            color: #fef3c7;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            z-index: 30;
+            transition: 0.2s;
+        }
+
+        .btn-lluvia:hover {
+            transform: scale(1.05);
+            background: rgba(251, 191, 36, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
+    <div id="contador-progreso" class="contador-linternas">🏮 0</div>
+    
+    <audio id="audio-regalo7" loop>
+        <!-- IMPORTANTE: Cambia 'cancion_regalo7.mp3' por el nombre exacto de tu archivo -->
+        <source src="cancion_regalo_7.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="panel-superior">
+        <h1>✨ Calides del Tiempo ✨</h1>
+        <div class="caja-mensaje" id="caja-mensaje">
+            <div id="texto-mensaje">Toca el cielo o el lago para soltar una linterna con un deseo 🏮</div>
+        </div>
+    </div>
+
+    <canvas id="cielo-linternas"></canvas>
+
+    <div class="guia-inferior">👆 Toca donde quieras para encender y soltar más linternas</div>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+    <button class="btn-lluvia" onclick="soltarLluvia()">✨ Soltar varias</button>
+
+    <script>
+        /* =========================================
+           1. MÚSICA Y FRASES
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-regalo7');
+        const cajaMensaje = document.getElementById('caja-mensaje');
+        const textoMensaje = document.getElementById('texto-mensaje');
+        const contadorEl = document.getElementById('contador-progreso');
+
+        let reproduciendo = false;
+        let inicioAutomatico = false;
+
+        const mensajes = [
+            "Cada linterna lleva un deseo bonito  🏮",
+            "Qué bonito es poder platicar contigo y que el tiempo se pase volando sin darme cuenta ✨",
+            "Si tuviera que pedir un deseo ahora mismo, sería seguir compartiendo momentos contigo ",
+            "Ojalá cada vez que mires hacia arriba, te acuerdes de que siempre voy a estar hay con ",
+            "Así se ilumina todo cuando nacen recuerdos, igual que este lago lleno de luces 💫",
+            "Que nunca nos falten motivos para sonreír y mirar al cielo y ver lo bonito q se elevan nuestros desos y metas"
+        ];
+        let totalSueltas = 0;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Música sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando toque:", e));
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomatico = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        function mostrarSiguienteMensaje() {
+            cajaMensaje.classList.remove('mensaje-animado');
+            void cajaMensaje.offsetWidth;
+            textoMensaje.innerText = mensajes[(totalSueltas - 1) % mensajes.length];
+            cajaMensaje.classList.add('mensaje-animado');
+        }
+
+        /* =========================================
+           2. CONFIGURACIÓN DEL CANVAS
+           ========================================= */
+        const canvas = document.getElementById('cielo-linternas');
+        const ctx = canvas.getContext('2d');
+        let w, h, horizonteY;
+
+        function redimensionar() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            horizonteY = h * 0.72;
+        }
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        // Estrellas del cielo
+        const estrellas = [];
+        for (let i = 0; i < 110; i++) {
+            estrellas.push({
+                x: Math.random(),
+                y: Math.random() * 0.68,
+                r: Math.random() * 1.4 + 0.3,
+                fase: Math.random() * Math.PI * 2,
+                vel: Math.random() * 0.035 + 0.015
+            });
+        }
+
+        // Linternas flotantes y chispas
+        const linternas = [];
+        const chispas = [];
+
+        function crearLinterna(x, y, escalaInicial = null) {
+            const escala = escalaInicial !== null ? escalaInicial : (0.55 + Math.random() * 0.65);
+            // Si toca abajo del agua, la linterna nace justo sobre la superficie
+            const posY = Math.min(y, horizonteY - 6);
+            linternas.push({
+                x: x,
+                y: posY,
+                vy: -(0.35 + escala * 0.65),
+                swayAmp: 0.4 + Math.random() * 0.9,
+                swayFreq: 0.012 + Math.random() * 0.015,
+                fase: Math.random() * Math.PI * 2,
+                escala: escala,
+                alpha: 0,
+                glowPulse: Math.random() * Math.PI * 2
+            });
+
+            // Destellito cálido al nacer
+            for (let i = 0; i < 6; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const vel = 0.6 + Math.random() * 1.5;
+                chispas.push({
+                    x: x,
+                    y: posY,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel - 0.5,
+                    life: 1,
+                    r: 1.5 + Math.random() * 1.4
+                });
+            }
+
+            totalSueltas++;
+            contadorEl.innerText = `🏮 ${totalSueltas}`;
+        }
+
+        function soltarLluvia() {
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    const rx = w * 0.08 + Math.random() * w * 0.84;
+                    const ry = horizonteY - 12 - Math.random() * (h * 0.25);
+                    crearLinterna(rx, ry);
+                    if (i === 0) mostrarSiguienteMensaje();
+                }, i * 160);
+            }
+        }
+
+        // Linternas iniciales para que el cielo no arranque vacío
+        setTimeout(() => {
+            crearLinterna(w * 0.22, h * 0.56, 0.75);
+            crearLinterna(w * 0.52, h * 0.48, 1.0);
+            crearLinterna(w * 0.78, h * 0.59, 0.68);
+        }, 300);
+
+        /* =========================================
+           3. DIBUJO DEL PAISAJE, LINTERNAS Y REFLEJO
+           ========================================= */
+        let tiempo = 0;
+
+        function dibujarFondo() {
+            // 1. Estrellas
+            estrellas.forEach(e => {
+                e.fase += e.vel;
+                const a = 0.25 + ((Math.sin(e.fase) + 1) * 0.37);
+                ctx.beginPath();
+                ctx.arc(e.x * w, e.y * h, e.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 250, 235, ${a})`;
+                ctx.fill();
+            });
+
+            // 2. Montañas en silueta al fondo
+            ctx.fillStyle = '#090d1f';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonteY);
+            ctx.lineTo(w * 0.14, horizonteY - h * 0.11);
+            ctx.lineTo(w * 0.30, horizonteY - h * 0.04);
+            ctx.lineTo(w * 0.48, horizonteY - h * 0.14);
+            ctx.lineTo(w * 0.66, horizonteY - h * 0.05);
+            ctx.lineTo(w * 0.84, horizonteY - h * 0.12);
+            ctx.lineTo(w, horizonteY - h * 0.03);
+            ctx.lineTo(w, horizonteY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3. Agua del lago
+            const gradAgua = ctx.createLinearGradient(0, horizonteY, 0, h);
+            gradAgua.addColorStop(0, '#131633');
+            gradAgua.addColorStop(0.45, '#0a0d22');
+            gradAgua.addColorStop(1, '#040610');
+            ctx.fillStyle = gradAgua;
+            ctx.fillRect(0, horizonteY, w, h - horizonteY);
+
+            // Línea sutil de horizonte
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, horizonteY);
+            ctx.lineTo(w, horizonteY);
+            ctx.stroke();
+        }
+
+        function dibujarLinterna(l) {
+            const ancho = 18 * l.escala;
+            const alto = 25 * l.escala;
+            const pulso = 0.88 + Math.sin(tiempo * 3.5 + l.glowPulse) * 0.12;
+
+            ctx.save();
+            ctx.globalAlpha = l.alpha;
+
+            // Halo exterior cálido
+            const haloR = alto * 1.9 * pulso;
+            const gradHalo = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, haloR);
+            gradHalo.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+            gradHalo.addColorStop(0.45, 'rgba(245, 158, 11, 0.22)');
+            gradHalo.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = gradHalo;
+            ctx.beginPath();
+            ctx.arc(l.x, l.y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cuerpo de papel de la linterna (trapecio redondeado)
+            const gradCuerpo = ctx.createLinearGradient(l.x, l.y - alto / 2, l.x, l.y + alto / 2);
+            gradCuerpo.addColorStop(0, '#f59e0b');
+            gradCuerpo.addColorStop(0.5, '#fcd34d');
+            gradCuerpo.addColorStop(1, '#fffbeb');
+
+            ctx.fillStyle = gradCuerpo;
+            ctx.beginPath();
+            ctx.moveTo(l.x - ancho * 0.42, l.y - alto / 2);
+            ctx.quadraticCurveTo(l.x, l.y - alto / 2 - 4 * l.escala, l.x + ancho * 0.42, l.y - alto / 2);
+            ctx.lineTo(l.x + ancho * 0.55, l.y + alto / 2 - 4 * l.escala);
+            ctx.quadraticCurveTo(l.x, l.y + alto / 2 + 2 * l.escala, l.x - ancho * 0.55, l.y + alto / 2 - 4 * l.escala);
+            ctx.closePath();
+            ctx.fill();
+
+            // Llama brillante en el centro
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(l.x, l.y + alto * 0.12, 3.2 * l.escala * pulso, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // --- REFLEJO EN EL LAGO ---
+            const distHorizonte = horizonteY - l.y;
+            if (distHorizonte > 0 && distHorizonte < h * 0.65) {
+                const refY = horizonteY + distHorizonte * 0.36;
+                const ondulaX = Math.sin(tiempo * 2.5 + l.fase + refY * 0.08) * 5;
+                const alphaRef = Math.max(0, (1 - distHorizonte / (h * 0.65)) * 0.32 * l.alpha);
+
+                if (refY < h) {
+                    const gradRef = ctx.createRadialGradient(
+                        l.x + ondulaX, refY, 1,
+                        l.x + ondulaX, refY, ancho * 1.6
+                    );
+                    gradRef.addColorStop(0, `rgba(253, 224, 71, ${alphaRef})`);
+                    gradRef.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                    ctx.fillStyle = gradRef;
+                    ctx.beginPath();
+                    ctx.ellipse(l.x + ondulaX, refY, ancho * 1.7, 5 * l.escala, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function animar() {
+            tiempo += 0.03;
+            ctx.clearRect(0, 0, w, h);
+
+            dibujarFondo();
+
+            // Actualizar y dibujar linternas
+            for (let i = linternas.length - 1; i >= 0; i--) {
+                const l = linternas[i];
+                l.fase += l.swayFreq;
+                l.x += Math.sin(l.fase) * l.swayAmp;
+                l.y += l.vy;
+                if (l.alpha < 1) l.alpha = Math.min(1, l.alpha + 0.03);
+
+                dibujarLinterna(l);
+
+                // Si ya salió por arriba, la eliminamos para que no se ponga lento
+                if (l.y < -60) {
+                    linternas.splice(i, 1);
+                }
+            }
+
+            // Chispas doradas
+            for (let i = chispas.length - 1; i >= 0; i--) {
+                const c = chispas[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.life -= 0.025;
+                if (c.life <= 0) {
+                    chispas.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r * c.life, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(254, 240, 138, ${c.life})`;
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(animar);
+        }
+
+        // Interacción táctil y click
+        function manejarToque(x, y) {
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+            crearLinterna(x, y);
+            mostrarSiguienteMensaje();
+        }
+
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            manejarToque(t.clientX, t.clientY);
+        }, { passive: true });
+
+        canvas.addEventListener('mousedown', (e) => {
+            manejarToque(e.clientX, e.clientY);
+        });
+
+        animar();
+    </script>
+
+</body>
+</html>

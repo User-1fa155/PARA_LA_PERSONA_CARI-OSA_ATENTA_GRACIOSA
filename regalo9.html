@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 9 - Jardín de Margaritas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #02040a 0%, #060b1c 48%, #0b1426 78%, #04090c 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        canvas#jardin-nocturno {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #fef3c7;
+            background: rgba(251, 191, 36, 0.14);
+            backdrop-filter: blur(6px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproduciendo {
+            animation: pulso-luz 1.8s infinite;
+            border-color: #fde047;
+        }
+
+        @keyframes pulso-luz {
+            0% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.35); }
+            50% { box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 0 28px rgba(255, 255, 255, 0.45); }
+            100% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.35); }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(251, 191, 36, 0.14);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            color: #fef3c7;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+            z-index: 30;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(251, 191, 36, 0.28);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
+    
+    <audio id="audio-regalo9" loop>
+        <!-- IMPORTANTE: Cambia 'cancion_regalo9.mp3' por el nombre exacto de tu archivo -->
+        <source src="regalo_9.mp3" type="audio/mp3">
+    </audio>
+
+    <canvas id="jardin-nocturno"></canvas>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+
+    <script>
+        /* =========================================
+           1. MÚSICA
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-regalo9');
+        let reproduciendo = false;
+        let inicioAutomatico = false;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Música sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando toque:", e));
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomatico = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        /* =========================================
+           2. CANVAS Y CONFIGURACIÓN DEL JARDÍN
+           ========================================= */
+        const canvas = document.getElementById('jardin-nocturno');
+        const ctx = canvas.getContext('2d');
+        let w, h, sueloY;
+
+        function redimensionar() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            sueloY = h * 0.86;
+            generarPasto();
+            generarFlores();
+        }
+
+        // Estrellas en el cielo oscuro
+        const estrellas = [];
+        for (let i = 0; i < 120; i++) {
+            estrellas.push({
+                x: Math.random(),
+                y: Math.random() * 0.72,
+                r: Math.random() * 1.4 + 0.3,
+                fase: Math.random() * Math.PI * 2,
+                vel: Math.random() * 0.03 + 0.012
+            });
+        }
+
+        // Pasto en silueta
+        let pastos = [];
+        function generarPasto() {
+            pastos = [];
+            const cantidad = Math.floor(w / 7);
+            for (let i = 0; i < cantidad; i++) {
+                pastos.push({
+                    x: (i / cantidad) * w + (Math.random() - 0.5) * 10,
+                    alto: 26 + Math.random() * 68,
+                    inclinacion: (Math.random() - 0.5) * 18,
+                    fase: Math.random() * Math.PI * 2,
+                    color: Math.random() > 0.45 ? '#061412' : '#091f1a'
+                });
+            }
+        }
+
+        // Paleta de margaritas: blancas puras + colores cálidos y bonitos
+        const paletasMargaritas = [
+            { petalo: '#f8fafc', centro: '#facc15', glow: '255, 250, 235' }, // Blanca pura
+            { petalo: '#fed7aa', centro: '#f59e0b', glow: '254, 215, 170' }, // Durazno cálido
+            { petalo: '#fef08a', centro: '#eab308', glow: '254, 240, 138' }, // Crema / Amarillo suave
+            { petalo: '#fecdd3', centro: '#f59e0b', glow: '254, 205, 211' }  // Rosa coral cálido
+        ];
+
+        let flores = [];
+        function generarFlores() {
+            flores = [];
+            const posicionesX = [0.09, 0.20, 0.31, 0.42, 0.52, 0.63, 0.74, 0.85, 0.93];
+            // Aseguramos varias margaritas blancas y tonos cálidos
+            const ordenPaletas = [1, 0, 2, 3, 0, 1, 2, 0, 3];
+
+            posicionesX.forEach((px, i) => {
+                flores.push({
+                    x: px * w,
+                    alto: h * (0.14 + (i % 3) * 0.068 + Math.random() * 0.045),
+                    radioFlor: 18 + Math.random() * 9,
+                    petalos: 12 + (i % 3) * 2, // Más pétalos tipo margarita
+                    fase: Math.random() * Math.PI * 2,
+                    paleta: paletasMargaritas[ordenPaletas[i]],
+                    boost: 0,       // Brillo extra al picar
+                    angulo: Math.random() * Math.PI * 2,
+                    velGiro: 0      // Velocidad de giro cuando le pican
+                });
+            });
+        }
+
+        // Pétalos que salen volando al tocar una margarita
+        const petalosSueltos = [];
+        function soltarPetalos(x, y, color, cantidad = 10) {
+            for (let i = 0; i < cantidad; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const vel = 1.2 + Math.random() * 2.6;
+                petalosSueltos.push({
+                    x, y,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel - 1.2,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.14,
+                    ancho: 3.5 + Math.random() * 2,
+                    largo: 9 + Math.random() * 5,
+                    color: color,
+                    life: 1
+                });
+            }
+        }
+
+        // Luciérnagas iluminando el jardín
+        const luciernagas = [];
+        function crearLuciernaga(x, y, extra = false) {
+            luciernagas.push({
+                x: x !== undefined ? x : Math.random() * window.innerWidth,
+                y: y !== undefined ? y : window.innerHeight * (0.48 + Math.random() * 0.42),
+                vx: (Math.random() - 0.5) * (extra ? 1.5 : 0.6),
+                vy: (Math.random() - 0.5) * (extra ? 1.3 : 0.5) - (extra ? 0.35 : 0),
+                r: 1.8 + Math.random() * 2.0,
+                fase: Math.random() * Math.PI * 2,
+                color: Math.random() > 0.25 ? '254, 240, 138' : '253, 215, 170',
+                temporal: extra,
+                life: 1
+            });
+        }
+
+        for (let i = 0; i < 30; i++) {
+            crearLuciernaga();
+        }
+
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        /* =========================================
+           3. DIBUJO DE LA LUNA, MARGARITAS Y LUZ
+           ========================================= */
+        let tiempo = 0;
+
+        function dibujarLunaYEstrellas() {
+            estrellas.forEach(e => {
+                e.fase += e.vel;
+                const alpha = 0.2 + ((Math.sin(e.fase) + 1) * 0.38);
+                ctx.beginPath();
+                ctx.arc(e.x * w, e.y * h, e.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.fill();
+            });
+
+            const lunaX = w * 0.76;
+            const lunaY = h * 0.19;
+            const lunaR = Math.min(w, h) * 0.085;
+
+            const halo = ctx.createRadialGradient(lunaX, lunaY, lunaR * 0.6, lunaX, lunaY, lunaR * 4.2);
+            halo.addColorStop(0, 'rgba(226, 238, 255, 0.38)');
+            halo.addColorStop(0.35, 'rgba(147, 197, 253, 0.14)');
+            halo.addColorStop(1, 'rgba(147, 197, 253, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(lunaX, lunaY, lunaR * 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const gradLuna = ctx.createRadialGradient(lunaX - lunaR * 0.25, lunaY - lunaR * 0.25, lunaR * 0.1, lunaX, lunaY, lunaR);
+            gradLuna.addColorStop(0, '#ffffff');
+            gradLuna.addColorStop(0.75, '#e2e8f0');
+            gradLuna.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = gradLuna;
+            ctx.beginPath();
+            ctx.arc(lunaX, lunaY, lunaR, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function dibujarJardinOscuro() {
+            ctx.fillStyle = '#040a0e';
+            ctx.beginPath();
+            ctx.moveTo(0, sueloY);
+            ctx.quadraticCurveTo(w * 0.3, sueloY - 28, w * 0.65, sueloY - 6);
+            ctx.quadraticCurveTo(w * 0.85, sueloY + 10, w, sueloY - 20);
+            ctx.lineTo(w, h);
+            ctx.lineTo(0, h);
+            ctx.closePath();
+            ctx.fill();
+
+            pastos.forEach(p => {
+                const vaiven = Math.sin(tiempo * 0.9 + p.fase) * 6;
+                ctx.beginPath();
+                ctx.moveTo(p.x, h);
+                ctx.quadraticCurveTo(p.x + p.inclinacion * 0.5 + vaiven * 0.5, h - p.alto * 0.6, p.x + p.inclinacion + vaiven, h - p.alto);
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            });
+        }
+
+        function dibujarMargarita(f) {
+            const vaiven = Math.sin(tiempo * 1.1 + f.fase) * 9;
+            const topX = f.x + vaiven;
+            const topY = h - f.alto;
+
+            // Tallo suave
+            const gradTallo = ctx.createLinearGradient(topX, topY, f.x, h);
+            gradTallo.addColorStop(0, '#1e5b3f');
+            gradTallo.addColorStop(0.5, '#0b2d1f');
+            gradTallo.addColorStop(1, '#04120e');
+            ctx.beginPath();
+            ctx.moveTo(f.x, h);
+            ctx.quadraticCurveTo(f.x + vaiven * 0.4, h - f.alto * 0.5, topX, topY);
+            ctx.strokeStyle = gradTallo;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Brillo muy suave en reposo, fuerte solo cuando le pican (f.boost)
+            const pulsoBase = 0.08 + Math.sin(tiempo * 1.8 + f.fase) * 0.025;
+            const intensidad = pulsoBase + f.boost * 0.55;
+            const radioLuz = f.radioFlor * (2.6 + f.boost * 2.8);
+
+            const aura = ctx.createRadialGradient(topX, topY, 2, topX, topY, radioLuz);
+            aura.addColorStop(0, `rgba(${f.paleta.glow}, ${Math.min(0.65, intensidad)})`);
+            aura.addColorStop(0.45, `rgba(${f.paleta.glow}, ${Math.min(0.3, intensidad * 0.4)})`);
+            aura.addColorStop(1, `rgba(${f.paleta.glow}, 0)`);
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(topX, topY, radioLuz, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dibujar pétalos alargados de margarita girando
+            ctx.save();
+            ctx.translate(topX, topY);
+            ctx.rotate(f.angulo);
+
+            for (let i = 0; i < f.petalos; i++) {
+                const ang = (i * Math.PI * 2) / f.petalos;
+                ctx.save();
+                ctx.rotate(ang);
+                ctx.fillStyle = f.paleta.petalo;
+                ctx.shadowBlur = 4 + f.boost * 20;
+                ctx.shadowColor = f.paleta.petalo;
+                ctx.beginPath();
+                ctx.ellipse(0, -f.radioFlor * 0.72, f.radioFlor * 0.16, f.radioFlor * 0.58, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Centro cálido dorado de la margarita
+            ctx.beginPath();
+            ctx.arc(0, 0, f.radioFlor * 0.34, 0, Math.PI * 2);
+            ctx.fillStyle = f.paleta.centro;
+            ctx.shadowBlur = 5 + f.boost * 18;
+            ctx.shadowColor = f.paleta.centro;
+            ctx.fill();
+            ctx.restore();
+
+            ctx.shadowBlur = 0;
+
+            // Actualizar giro y desvanecer el brillo extra poco a poco
+            f.angulo += f.velGiro;
+            f.velGiro *= 0.96; // Frena suavemente hasta detenerse
+            if (Math.abs(f.velGiro) < 0.001) f.velGiro = 0;
+
+            if (f.boost > 0) {
+                f.boost = Math.max(0, f.boost - 0.012);
+            }
+        }
+
+        function animar() {
+            tiempo += 0.025;
+            ctx.clearRect(0, 0, w, h);
+
+            dibujarLunaYEstrellas();
+            dibujarJardinOscuro();
+
+            // Dibujar las margaritas
+            flores.forEach(f => dibujarMargarita(f));
+
+            // Pétalos sueltos cayendo y flotando
+            for (let i = petalosSueltos.length - 1; i >= 0; i--) {
+                const pt = petalosSueltos[i];
+                pt.x += pt.vx + Math.sin(tiempo * 2 + pt.rot) * 0.4;
+                pt.y += pt.vy;
+                pt.vy += 0.045; // Gravedad ligera para que caigan flotando
+                pt.rot += pt.vRot;
+                pt.life -= 0.01;
+
+                if (pt.life <= 0 || pt.y > h + 20) {
+                    petalosSueltos.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.translate(pt.x, pt.y);
+                    ctx.rotate(pt.rot);
+                    ctx.globalAlpha = pt.life;
+                    ctx.fillStyle = pt.color;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, pt.ancho, pt.largo, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            // Luciérnagas iluminando el jardín
+            for (let i = luciernagas.length - 1; i >= 0; i--) {
+                const l = luciernagas[i];
+                l.fase += 0.05;
+                l.x += l.vx + Math.sin(l.fase * 0.7) * 0.25;
+                l.y += l.vy + Math.cos(l.fase * 0.6) * 0.2;
+
+                if (l.temporal) {
+                    l.life -= 0.012;
+                    if (l.life <= 0) {
+                        luciernagas.splice(i, 1);
+                        continue;
+                    }
+                } else {
+                    if (l.x < -10) l.x = w + 10;
+                    if (l.x > w + 10) l.x = -10;
+                    if (l.y < h * 0.3) l.vy = Math.abs(l.vy);
+                    if (l.y > h - 10) l.vy = -Math.abs(l.vy);
+                }
+
+                const brillo = (0.4 + ((Math.sin(l.fase) + 1) * 0.3)) * (l.temporal ? l.life : 1);
+
+                const grad = ctx.createRadialGradient(l.x, l.y, 0.5, l.x, l.y, l.r * 7);
+                grad.addColorStop(0, `rgba(${l.color}, ${brillo * 0.85})`);
+                grad.addColorStop(0.4, `rgba(${l.color}, ${brillo * 0.22})`);
+                grad.addColorStop(1, `rgba(${l.color}, 0)`);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(l.x, l.y, l.r * 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(l.x, l.y, l.r * 0.75, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${brillo})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animar);
+        }
+
+        // Interacción al tocar: las flores cercanas se iluminan, giran y sueltan pétalos
+        function manejarToque(x, y) {
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+
+            let tocoFlor = false;
+            flores.forEach(f => {
+                const topX = f.x + Math.sin(tiempo * 1.1 + f.fase) * 9;
+                const topY = h - f.alto;
+                const dist = Math.hypot(x - topX, y - topY);
+                if (dist < 110) {
+                    tocoFlor = true;
+                    f.boost = 1.0; // Se enciende el brillo fuerte
+                    f.velGiro = (Math.random() > 0.5 ? 1 : -1) * 0.24; // Gira suavemente
+                    soltarPetalos(topX, topY, f.paleta.petalo, 12);
+                }
+            });
+
+            // Siempre salen unas pocas luciérnagas en el punto del toque
+            for (let i = 0; i < (tocoFlor ? 4 : 6); i++) {
+                crearLuciernaga(x, y, true);
+            }
+        }
+
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            manejarToque(t.clientX, t.clientY);
+        }, { passive: true });
+
+        canvas.addEventListener('mousedown', (e) => {
+            manejarToque(e.clientX, e.clientY);
+        });
+
+        animar();
+    </script>
+
+</body>
+</html>
