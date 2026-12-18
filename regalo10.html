@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Día 10 - Frasco de Fuegos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at 50% 62%, #151e3d 0%, #090e22 55%, #03050c 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            touch-action: none;
+            color: #fff;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        canvas#lienzo-frasco {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .reproductor-musica {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            color: #fef3c7;
+            background: rgba(251, 191, 36, 0.14);
+            backdrop-filter: blur(6px);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .reproduciendo {
+            animation: pulso-dorado 1.8s infinite;
+            border-color: #fde047;
+        }
+
+        @keyframes pulso-dorado {
+            0% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.35); }
+            50% { box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), 0 0 28px rgba(255, 255, 255, 0.45); }
+            100% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.35); }
+        }
+
+        /* --- BOTÓN REGRESAR --- */
+        .btn-regresar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            background: rgba(251, 191, 36, 0.14);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            color: #fef3c7;
+            padding: 9px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+            z-index: 30;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-regresar:hover {
+            transform: scale(1.05);
+            background-color: rgba(251, 191, 36, 0.28);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE MÚSICA -->
+    <div id="btn-musica" class="reproductor-musica" onclick="toggleMusica()">🎵 Tocar música</div>
+    
+    <audio id="audio-regalo10" loop>
+        <!-- IMPORTANTE: Cambia 'cancion_10.mp3' por el nombre exacto de tu archivo -->
+        <source src="cancion_10.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="lienzo-frasco"></canvas>
+
+    <a href="regalos.html" class="btn-regresar">⬅ Regresar</a>
+
+    <script>
+        /* =========================================
+           1. MÚSICA
+           ========================================= */
+        const btnMusica = document.getElementById('btn-musica');
+        const audio = document.getElementById('audio-regalo10');
+        let reproduciendo = false;
+        let inicioAutomatico = false;
+
+        function encenderMusica() {
+            if (!reproduciendo) {
+                audio.play().then(() => {
+                    btnMusica.innerHTML = '🎶 Música sonando';
+                    btnMusica.classList.add('reproduciendo');
+                    reproduciendo = true;
+                }).catch(e => console.log("Esperando toque:", e));
+
+            }
+        }
+
+        function toggleMusica() {
+            inicioAutomatico = true;
+            if (!reproduciendo) {
+                encenderMusica();
+            } else {
+                audio.pause();
+                btnMusica.innerHTML = '🎵 Música pausada';
+                btnMusica.classList.remove('reproduciendo');
+                reproduciendo = false;
+            }
+        }
+
+        /* =========================================
+           SONIDO DE EXPLOSIÓN (WEB AUDIO API)
+           ========================================= */
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function activarAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function reproducirExplosion() {
+            if (!audioCtx) return;
+
+            const ahora = audioCtx.currentTime;
+
+            // 1. Golpe grave (el "boom" suave)
+            const osc = audioCtx.createOscillator();
+            const gainOsc = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(140, ahora);
+            osc.frequency.exponentialRampToValueAtTime(32, ahora + 0.35);
+
+            gainOsc.gain.setValueAtTime(0.32, ahora);
+            gainOsc.gain.exponentialRampToValueAtTime(0.001, ahora + 0.4);
+
+            osc.connect(gainOsc);
+            gainOsc.connect(audioCtx.destination);
+            osc.start(ahora);
+            osc.stop(ahora + 0.4);
+
+            // 2. Chisporroteo (ruido blanco filtrado)
+            const duracion = 0.55;
+            const bufferSize = audioCtx.sampleRate * duracion;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.14));
+            }
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filtro = audioCtx.createBiquadFilter();
+            filtro.type = 'lowpass';
+            filtro.frequency.setValueAtTime(1800, ahora);
+            filtro.frequency.exponentialRampToValueAtTime(350, ahora + duracion);
+
+            const gainNoise = audioCtx.createGain();
+            gainNoise.gain.setValueAtTime(0.26, ahora);
+            gainNoise.gain.exponentialRampToValueAtTime(0.001, ahora + duracion);
+
+            noise.connect(filtro);
+            filtro.connect(gainNoise);
+            gainNoise.connect(audioCtx.destination);
+            noise.start(ahora);
+        }
+
+        /* =========================================
+           2. CANVAS Y MEDIDAS DEL FRASCO
+           ========================================= */
+        const canvas = document.getElementById('lienzo-frasco');
+        const ctx = canvas.getContext('2d');
+        let w, h, jar;
+
+        function calcularFrasco() {
+            const jw = Math.min(w * 0.44, 175);
+            const jh = jw * 1.26;
+            const cx = w / 2;
+            const cy = h * 0.72;
+            jar = {
+                cx,
+                cy,
+                w: jw,
+                h: jh,
+                left: cx - jw / 2,
+                right: cx + jw / 2,
+                top: cy - jh / 2,
+                bottom: cy + jh / 2,
+                neckW: jw * 0.56,
+                neckH: jh * 0.14
+            };
+        }
+
+        function redimensionar() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            calcularFrasco();
+        }
+        window.addEventListener('resize', redimensionar);
+        redimensionar();
+
+        /* =========================================
+           3. ESTRELLAS Y FUEGOS ARTIFICIALES
+           ========================================= */
+        const estrellasFondo = [];
+        for (let i = 0; i < 115; i++) {
+            estrellasFondo.push({
+                x: Math.random(),
+                y: Math.random() * 0.72,
+                r: Math.random() * 1.3 + 0.3,
+                fase: Math.random() * Math.PI * 2,
+                vel: Math.random() * 0.03 + 0.01
+            });
+        }
+
+        const coloresFuego = [
+            { hex: '#fde047', rgb: '253, 224, 71' },  // Dorado
+            { hex: '#f472b6', rgb: '244, 114, 182' }, // Rosa loto
+            { hex: '#38bdf8', rgb: '56, 189, 248' },  // Azul cielo
+            { hex: '#fb7185', rgb: '251, 113, 133' }, // Coral
+            { hex: '#c084fc', rgb: '192, 132, 252' }, // Lavanda
+            { hex: '#fef3c7', rgb: '254, 243, 199' }  // Blanco cálido
+        ];
+
+        // Estrellitas atrapadas dentro del frasco
+        const estrellasDentro = [];
+        function crearEstrellaDentro() {
+            const col = coloresFuego[Math.floor(Math.random() * coloresFuego.length)];
+            estrellasDentro.push({
+                x: jar.cx + (Math.random() - 0.5) * (jar.w * 0.7),
+                y: jar.cy + (Math.random() - 0.5) * (jar.h * 0.65),
+                vx: (Math.random() - 0.5) * 0.65,
+                vy: (Math.random() - 0.5) * 0.65,
+                r: 2.2 + Math.random() * 2.0,
+                fase: Math.random() * Math.PI * 2,
+                color: col
+            });
+        }
+        for (let i = 0; i < 20; i++) {
+            crearEstrellaDentro();
+        }
+
+        const cohetes = [];
+        const particulasFuego = [];
+        const emojisFavoritos = [
+            '🪷','🙏','🫶','😃','🫪','😡','🌷','💗','🐞','😭','🪱','🧡',
+            '❤️‍🩹','💜','😸','🫰','🗣️','‼️','😔','💚','🤍','🫩','👾','😼',
+            '😽','🫂','🧟‍♀️','🧶','👘','🦋','🕸️','🐢','🦂','🪼','🐈‍⬛','🐕',
+            '🍄','🌖','🫯','🫧','🫐','🍪','🎧','🎆','🫀'
+        ];
+        const emojisVolando = [];
+
+        // Orden de las 8 figuras en cada toque
+        const tiposFigura = [
+            'corazon',
+            'diamante',
+            'flor',
+            'gears',
+            'estrella',
+            'loto',
+            'anillo',
+            'radial'
+        ];
+        let indiceFigura = 0;
+
+        let tapaAbierta = 0;
+        let brilloFrasco = 0;
+
+        function lanzarCohete() {
+            tapaAbierta = 1.0;
+            brilloFrasco = 0.85;
+
+            const figura = tiposFigura[indiceFigura % tiposFigura.length];
+            indiceFigura++;
+
+            // Color temático especial para el diamante y Gears of War
+            let col = coloresFuego[Math.floor(Math.random() * coloresFuego.length)];
+            if (figura === 'diamante') col = { hex: '#22d3ee', rgb: '34, 211, 238' };
+            if (figura === 'gears') col = { hex: '#ef4444', rgb: '239, 68, 68' };
+            if (figura === 'loto') col = { hex: '#f472b6', rgb: '244, 114, 182' };
+
+            const targetY = h * (0.16 + Math.random() * 0.22);
+            const targetX = w * (0.20 + Math.random() * 0.60);
+            const startX = jar.cx + (Math.random() - 0.5) * 14;
+            const startY = jar.top - jar.neckH * 0.5;
+            const pasos = 34 + Math.floor(Math.random() * 14);
+
+            cohetes.push({
+                x: startX,
+                y: startY,
+                vx: (targetX - startX) / pasos,
+                vy: (targetY - startY) / pasos,
+                pasosRestantes: pasos,
+                r: 3.5,
+                color: col,
+                figura: figura,
+                trail: []
+            });
+
+            if (estrellasDentro.length < 22) {
+                crearEstrellaDentro();
+            }
+        }
+
+        function crearParticula(x, y, vx, vy, rgb, r = 2.0, decay = 0.012) {
+            particulasFuego.push({ x, y, vx, vy, r, rgb, life: 1, decay });
+        }
+
+        function crearExplosion(x, y, color, figura) {
+            reproducirExplosion();
+
+            // Soltar varios de sus emojis favoritos al explotar el cohete
+            const cantEmojis = 8;
+            for (let i = 0; i < cantEmojis; i++) {
+                const ang = (Math.PI * 2 * i) / cantEmojis + (Math.random() - 0.5) * 0.4;
+                const vel = 1.4 + Math.random() * 2.2;
+                emojisVolando.push({
+                    emoji: emojisFavoritos[Math.floor(Math.random() * emojisFavoritos.length)],
+                    x: x,
+                    y: y,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel - 0.8,
+                    size: 18 + Math.random() * 14,
+                    rot: (Math.random() - 0.5) * 0.4,
+                    vRot: (Math.random() - 0.5) * 0.04,
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.006
+                });
+            }
+
+            if (figura === 'diamante') {
+                // Diamante de Minecraft (contorno facetado pixel-style)
+                const matriz = [
+                    "   ######   ",
+                    "  #......#  ",
+                    " #..#..#..# ",
+                    "#...#..#...#",
+                    "############",
+                    " #.#....#.# ",
+                    "  #.#..#.#  ",
+                    "   #.##.#   ",
+                    "    #..#    ",
+                    "     ##     "
+                ];
+                const escala = 0.52;
+                const filas = matriz.length;
+                const cols = matriz[0].length;
+                for (let f = 0; f < filas; f++) {
+                    for (let c = 0; c < cols; c++) {
+                        const ch = matriz[f][c];
+                        if (ch === '#' || ch === '.') {
+                            const dx = (c - cols / 2 + 0.5) * escala;
+                            const dy = (f - filas / 2 + 0.5) * escala;
+                            const rgb = ch === '#' ? '34, 211, 238' : '224, 242, 254';
+                            crearParticula(x, y, dx, dy, rgb, ch === '#' ? 2.4 : 1.7, 0.0095);
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (figura === 'gears') {
+                // Crimson Omen de Gears of War: E-Day (Engrane rojo + calavera blanca)
+                const totalEngrane = 64;
+                for (let i = 0; i < totalEngrane; i++) {
+                    const t = (i / totalEngrane) * Math.PI * 2;
+                    // 12 dientes del engrane
+                    const diente = Math.sin(t * 12) > 0.25 ? 3.55 : 2.85;
+                    const vx = Math.cos(t) * diente;
+                    const vy = Math.sin(t) * diente;
+                    crearParticula(x, y, vx, vy, '239, 68, 68', 2.4, 0.009);
+                }
+
+                // Calavera interna en blanco/rojo claro
+                const craneo = [
+                    "  ###  ",
+                    " ##### ",
+                    "# # # #",
+                    " ##### ",
+                    "  # #  ",
+                    "  ###  "
+                ];
+                const escala = 0.58;
+                const filas = craneo.length;
+                const cols = craneo[0].length;
+                for (let f = 0; f < filas; f++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (craneo[f][c] === '#') {
+                            const dx = (c - cols / 2 + 0.5) * escala;
+                            const dy = (f - filas / 2 + 0.5) * escala;
+                            crearParticula(x, y, dx, dy, '254, 226, 226', 2.1, 0.009);
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (figura === 'loto') {
+                // Flor de Loto (pétalos simétricos hacia arriba)
+                for (let p = -2; p <= 2; p++) {
+                    const angCentro = -Math.PI / 2 + p * 0.42;
+                    const largo = p === 0 ? 3.4 : (Math.abs(p) === 1 ? 2.9 : 2.3);
+                    for (let i = 0; i < 12; i++) {
+                        const t = (i / 12) * Math.PI * 2;
+                        const rPetalo = largo * (0.55 + 0.45 * Math.cos(t));
+                        const vx = Math.cos(angCentro) * rPetalo + Math.sin(t) * 0.35;
+                        const vy = Math.sin(angCentro) * rPetalo - 0.15;
+                        crearParticula(x, y, vx, vy, p === 0 ? '253, 242, 248' : '244, 114, 182', 2.0, 0.01);
+                    }
+                }
+                return;
+            }
+
+            const total = figura === 'radial' ? 48 : 56;
+            for (let i = 0; i < total; i++) {
+                let vx = 0, vy = 0;
+                const t = (i / total) * Math.PI * 2;
+
+                if (figura === 'corazon') {
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const escala = 0.24 + Math.random() * 0.03;
+                    vx = hx * escala;
+                    vy = hy * escala;
+                } else if (figura === 'estrella') {
+                    const puntas = 5;
+                    const radioBase = (Math.cos(puntas * t) > 0 ? 1 : 0.42) * (3.2 + Math.random() * 0.4);
+                    vx = Math.cos(t - Math.PI / 2) * radioBase;
+                    vy = Math.sin(t - Math.PI / 2) * radioBase;
+                } else if (figura === 'flor') {
+                    // Flor de 6 pétalos suaves
+                    const rFlor = 1.6 + Math.abs(Math.cos(t * 3)) * 1.9;
+                    vx = Math.cos(t) * rFlor;
+                    vy = Math.sin(t) * rFlor;
+                } else if (figura === 'anillo') {
+                    const capa = i % 2 === 0 ? 3.2 : 1.7;
+                    vx = Math.cos(t) * (capa + Math.random() * 0.25);
+                    vy = Math.sin(t) * (capa + Math.random() * 0.25);
+                } else {
+                    const vel = 1.4 + Math.random() * 3.4;
+                    vx = Math.cos(t) * vel;
+                    vy = Math.sin(t) * vel;
+                }
+
+                const rgb = i % 5 === 0 ? '255, 255, 255' : color.rgb;
+                crearParticula(x, y, vx, vy, rgb, 1.8 + Math.random() * 1.6, 0.01 + Math.random() * 0.008);
+            }
+        }
+
+        /* =========================================
+           4. DIBUJO DEL ENTORNO, FRASCO Y EFECTOS
+           ========================================= */
+        let tiempo = 0;
+
+        function dibujarLunaYEstrellas() {
+            estrellasFondo.forEach(e => {
+                e.fase += e.vel;
+                const a = 0.2 + ((Math.sin(e.fase) + 1) * 0.38);
+                ctx.beginPath();
+                ctx.arc(e.x * w, e.y * h, e.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+                ctx.fill();
+            });
+
+            const lx = w * 0.80;
+            const ly = h * 0.16;
+            const lr = Math.min(w, h) * 0.055;
+
+            const halo = ctx.createRadialGradient(lx, ly, lr * 0.5, lx, ly, lr * 3.5);
+            halo.addColorStop(0, 'rgba(226, 238, 255, 0.3)');
+            halo.addColorStop(1, 'rgba(147, 197, 253, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(lx, ly, lr * 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#090e22';
+            ctx.beginPath();
+            ctx.arc(lx - lr * 0.36, ly - lr * 0.12, lr * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function dibujarRepisa() {
+            const topY = jar.bottom - 2;
+            const gradMadera = ctx.createLinearGradient(0, topY, 0, h);
+            gradMadera.addColorStop(0, '#2a1a12');
+            gradMadera.addColorStop(0.2, '#1c110b');
+            gradMadera.addColorStop(1, '#0c0704');
+            ctx.fillStyle = gradMadera;
+            ctx.fillRect(0, topY, w, h - topY);
+
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, topY);
+            ctx.lineTo(w, topY);
+            ctx.stroke();
+
+            const luzMadera = ctx.createRadialGradient(
+                jar.cx, topY + 6, 8,
+                jar.cx, topY + 6, jar.w * (1.2 + brilloFrasco * 0.5)
+            );
+            luzMadera.addColorStop(0, `rgba(253, 224, 71, ${0.28 + brilloFrasco * 0.22})`);
+            luzMadera.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = luzMadera;
+            ctx.beginPath();
+            ctx.ellipse(jar.cx, topY + 6, jar.w * 1.2, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function dibujarFormaFrasco(j) {
+            const rad = j.w * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(j.cx - j.neckW / 2, j.top - j.neckH);
+            ctx.lineTo(j.cx - j.neckW / 2, j.top - 4);
+            ctx.quadraticCurveTo(j.left, j.top, j.left, j.top + rad);
+            ctx.lineTo(j.left, j.bottom - rad);
+            ctx.quadraticCurveTo(j.left, j.bottom, j.left + rad, j.bottom);
+            ctx.lineTo(j.right - rad, j.bottom);
+            ctx.quadraticCurveTo(j.right, j.bottom, j.right, j.bottom - rad);
+            ctx.lineTo(j.right, j.top + rad);
+            ctx.quadraticCurveTo(j.right, j.top, j.cx + j.neckW / 2, j.top - 4);
+            ctx.lineTo(j.cx + j.neckW / 2, j.top - j.neckH);
+            ctx.closePath();
+        }
+
+        function dibujarEstrellaBrillante(x, y, r, colorHex, colorRgb, alpha = 1) {
+            const halo = ctx.createRadialGradient(x, y, 0.5, x, y, r * 4.5);
+            halo.addColorStop(0, `rgba(${colorRgb}, ${0.85 * alpha})`);
+            halo.addColorStop(0.4, `rgba(${colorRgb}, ${0.25 * alpha})`);
+            halo.addColorStop(1, `rgba(${colorRgb}, 0)`);
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = colorHex;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function dibujarListonYEtiqueta() {
+            const yCord = jar.top - jar.neckH * 0.15;
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(jar.cx - jar.neckW / 2 - 2, yCord);
+            ctx.quadraticCurveTo(jar.cx, yCord + 6, jar.cx + jar.neckW / 2 + 2, yCord);
+            ctx.stroke();
+
+            const tagX = jar.cx + jar.neckW * 0.36;
+            const vaiven = Math.sin(tiempo * 1.4) * 0.06;
+
+            ctx.save();
+            ctx.translate(tagX, yCord + 4);
+            ctx.rotate(vaiven);
+
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 14);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(-22, 14, 44, 22, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#78350f';
+            ctx.font = 'bold 10px Quicksand, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Día 10', 0, 25);
+
+            ctx.restore();
+        }
+
+        function animar() {
+            tiempo += 0.03;
+            ctx.clearRect(0, 0, w, h);
+
+            dibujarLunaYEstrellas();
+            dibujarRepisa();
+
+            ctx.save();
+            dibujarFormaFrasco(jar);
+            const gradInterior = ctx.createRadialGradient(
+                jar.cx, jar.cy + jar.h * 0.15, 10,
+                jar.cx, jar.cy, jar.h * 0.72
+            );
+            gradInterior.addColorStop(0, `rgba(254, 240, 138, ${0.24 + brilloFrasco * 0.22})`);
+            gradInterior.addColorStop(0.55, 'rgba(56, 189, 248, 0.08)');
+            gradInterior.addColorStop(1, 'rgba(15, 23, 42, 0.28)');
+            ctx.fillStyle = gradInterior;
+            ctx.fill();
+            ctx.restore();
+
+            estrellasDentro.forEach(s => {
+                s.fase += 0.05;
+                s.x += s.vx;
+                s.y += s.vy;
+
+                const padX = jar.w * 0.36;
+                const padTop = jar.h * 0.38;
+                const padBot = jar.h * 0.42;
+                if (s.x < jar.cx - padX || s.x > jar.cx + padX) s.vx *= -1;
+                if (s.y < jar.cy - padTop || s.y > jar.cy + padBot) s.vy *= -1;
+
+                const alpha = 0.55 + ((Math.sin(s.fase) + 1) * 0.22);
+                dibujarEstrellaBrillante(s.x, s.y, s.r, s.color.hex, s.color.rgb, alpha);
+            });
+
+            ctx.save();
+            dibujarFormaFrasco(jar);
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.58)';
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(jar.left + jar.w * 0.14, jar.top + jar.h * 0.16);
+            ctx.lineTo(jar.left + jar.w * 0.14, jar.bottom - jar.h * 0.18);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(jar.cx - jar.neckW / 2 - 5, jar.top - jar.neckH - 2, jar.neckW + 10, 9, 4);
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.32)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1.5;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            dibujarListonYEtiqueta();
+
+            const elevacion = tapaAbierta * 26;
+            const inclinacion = tapaAbierta * -0.22;
+            ctx.save();
+            ctx.translate(jar.cx, jar.top - jar.neckH - 8 - elevacion);
+            ctx.rotate(inclinacion);
+            const corkW = jar.neckW * 0.92;
+            const corkH = 22;
+            const gradCork = ctx.createLinearGradient(-corkW / 2, 0, corkW / 2, 0);
+            gradCork.addColorStop(0, '#92400e');
+            gradCork.addColorStop(0.5, '#b45309');
+            gradCork.addColorStop(1, '#78350f');
+            ctx.fillStyle = gradCork;
+            ctx.beginPath();
+            ctx.roundRect(-corkW / 2, -corkH / 2, corkW, corkH, 5);
+            ctx.fill();
+            ctx.restore();
+
+            tapaAbierta = Math.max(0, tapaAbierta - 0.032);
+            brilloFrasco = Math.max(0, brilloFrasco - 0.02);
+
+            for (let i = cohetes.length - 1; i >= 0; i--) {
+                const c = cohetes[i];
+                c.trail.push({ x: c.x, y: c.y });
+                if (c.trail.length > 14) c.trail.shift();
+
+                c.x += c.vx;
+                c.y += c.vy;
+                c.pasosRestantes--;
+
+                for (let j = 0; j < c.trail.length; j++) {
+                    const p = c.trail[j];
+                    const tAlpha = (j / c.trail.length) * 0.65;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, c.r * (j / c.trail.length) * 0.8, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${c.color.rgb}, ${tAlpha})`;
+                    ctx.fill();
+                }
+
+                dibujarEstrellaBrillante(c.x, c.y, c.r, c.color.hex, c.color.rgb, 1);
+
+                if (c.pasosRestantes <= 0) {
+                    crearExplosion(c.x, c.y, c.color, c.figura);
+                    cohetes.splice(i, 1);
+                }
+            }
+
+            for (let i = particulasFuego.length - 1; i >= 0; i--) {
+                const p = particulasFuego[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.96;
+                p.vy *= 0.96;
+                p.vy += 0.025;
+                p.life -= p.decay;
+
+                if (p.life <= 0) {
+                    particulasFuego.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.rgb}, ${p.life})`;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = `rgba(${p.rgb}, 0.8)`;
+                    ctx.fill();
+                }
+            }
+            ctx.shadowBlur = 0;
+
+            // Dibujar los emojis favoritos saliendo de la explosión
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = emojisVolando.length - 1; i >= 0; i--) {
+                const em = emojisVolando[i];
+                em.x += em.vx;
+                em.y += em.vy;
+                em.vx *= 0.97;
+                em.vy *= 0.97;
+                em.vy += 0.025; // Caída suave
+                em.rot += em.vRot;
+                em.life -= em.decay;
+
+                if (em.life <= 0) {
+                    emojisVolando.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.translate(em.x, em.y);
+                    ctx.rotate(em.rot);
+                    ctx.globalAlpha = em.life;
+                    ctx.font = `${em.size}px sans-serif`;
+                    ctx.fillText(em.emoji, 0, 0);
+                    ctx.restore();
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(animar);
+        }
+
+        function manejarToque() {
+            activarAudioCtx();
+            if (!inicioAutomatico) {
+                encenderMusica();
+                inicioAutomatico = true;
+            }
+            lanzarCohete();
+        }
+
+        canvas.addEventListener('touchstart', manejarToque, { passive: true });
+        canvas.addEventListener('mousedown', manejarToque);
+
+        animar();
+    </script>
+
+</body>
+</html>
